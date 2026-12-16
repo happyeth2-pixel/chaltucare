@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { createClient } from "@/lib/supabase/client";
+import { createClient, subscribeAsUser } from "@/lib/supabase/client";
 import { getActiveCall } from "@/components/consultation/CallPanel";
 
 interface Ringing { appointmentId: string; from: string; video: boolean }
@@ -43,10 +43,11 @@ export function IncomingCall({ userId }: { userId: string }) {
 
   useEffect(() => {
     const supabase = createClient();
-    const channel = supabase
+    return subscribeAsUser(supabase, (sb) => sb
       .channel(`calls:${userId}`)
       .on("postgres_changes", { event: "INSERT", schema: "public", table: "call_sessions" }, async (payload) => {
-        const row = payload.new as { appointment_id: string; started_by: string };
+        const row = payload.new as { appointment_id?: string; started_by?: string };
+        if (!row.appointment_id || !row.started_by) return;
         if (row.started_by === userId || getActiveCall() === row.appointment_id) return;
         const { data: appt } = await supabase.from("appointments")
           .select("consult_type, status, patient_id, doctor_id").eq("id", row.appointment_id).maybeSingle();
@@ -54,13 +55,11 @@ export function IncomingCall({ userId }: { userId: string }) {
         const { data: caller } = await supabase.from("profiles").select("full_name").eq("id", row.started_by).maybeSingle();
         const isDoctor = row.started_by === appt.doctor_id;
         setRinging({
-          appointmentId: row.appointment_id,
+          appointmentId: row.appointment_id!,
           from: `${isDoctor ? "Dr. " : ""}${caller?.full_name ?? ""}`.trim() || "Your consultation",
           video: appt.consult_type === "video",
         });
-      })
-      .subscribe();
-    return () => { supabase.removeChannel(channel); };
+      }));
   }, [userId]);
 
   useEffect(() => {

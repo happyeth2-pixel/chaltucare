@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { createClient } from "@/lib/supabase/client";
+import { createClient, subscribeAsUser } from "@/lib/supabase/client";
 import { formatTime } from "@/lib/format";
 import type { Message } from "@/lib/types";
 
@@ -27,16 +27,15 @@ export function ChatPanel({
 
   // Live updates: new messages for this appointment (RLS makes sure only participants receive them).
   useEffect(() => {
-    const channel = supabase
+    return subscribeAsUser(supabase, (sb) => sb
       .channel(`messages:${appointmentId}`)
       .on("postgres_changes",
         { event: "INSERT", schema: "public", table: "messages", filter: `appointment_id=eq.${appointmentId}` },
         (payload) => {
           const m = payload.new as Message;
+          if (!m?.id) return; // e.g. an auth error event with no data
           setMessages((prev) => (prev.some((p) => p.id === m.id) ? prev : [...prev, m]));
-        })
-      .subscribe();
-    return () => { supabase.removeChannel(channel); };
+        }));
   }, [supabase, appointmentId]);
 
   useEffect(() => { bottom.current?.scrollIntoView({ behavior: "smooth", block: "end" }); }, [messages.length]);
