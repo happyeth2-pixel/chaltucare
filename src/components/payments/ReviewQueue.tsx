@@ -51,14 +51,14 @@ export async function ReviewQueue({ doctorId }: { doctorId?: string }) {
               </div>
               <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm">
                 <dt className="text-muted">Method</dt><dd className="font-medium">{r.method?.name} ({r.method?.account_number})</dd>
-                <dt className="text-muted">Transaction ID</dt><dd className="font-mono font-semibold">{r.transaction_ref}</dd>
+                <dt className="text-muted">Transaction ID</dt><dd className="font-mono font-semibold">{r.transaction_ref ?? <span className="font-sans font-normal text-muted">Not given — check the screenshot</span>}</dd>
                 <dt className="text-muted">Patient</dt><dd>{r.appointment.patient?.full_name} · {r.appointment.patient?.phone}</dd>
                 <dt className="text-muted">Doctor</dt><dd>Dr. {r.appointment.doctor?.full_name}</dd>
                 <dt className="text-muted">Consultation</dt>
                 <dd><Link href={`/appointments/${r.appointment_id}`} className="text-brand-700 hover:underline">
                   {CONSULT_LABEL[r.appointment.consult_type]} · {formatDateTime(r.appointment.scheduled_at)}</Link></dd>
               </dl>
-              <p className="alert-info">Check that the money arrived in the account with this transaction ID and amount before approving.</p>
+              <p className="alert-info">Check that the money arrived in the account (amount, and transaction ID if given) before approving.</p>
               <ReviewActions appointmentId={r.appointment_id} />
             </div>
           </li>

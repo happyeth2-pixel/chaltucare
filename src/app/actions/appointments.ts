@@ -33,7 +33,7 @@ export async function bookAppointment(_: ActionState, formData: FormData): Promi
 const submitSchema = z.object({
   appointment_id: z.uuid(),
   method_id: z.coerce.number({ message: "Choose how you paid" }).int().positive("Choose how you paid"),
-  transaction_ref: z.string().trim().min(3, "Enter the transaction ID from your receipt").max(100),
+  transaction_ref: z.string().trim().max(100).default(""),
   receipt_path: z.string().min(1, "Upload the payment screenshot"),
 });
 
@@ -43,7 +43,7 @@ export async function submitPayment(_: ActionState, formData: FormData): Promise
   const d = parsed.data;
   const supabase = await createClient();
   const { error } = await supabase.rpc("submit_payment", {
-    p_appointment: d.appointment_id, p_method: d.method_id, p_reference: d.transaction_ref, p_receipt_path: d.receipt_path,
+    p_appointment: d.appointment_id, p_method: d.method_id, p_reference: d.transaction_ref || null, p_receipt_path: d.receipt_path,
   });
   if (error) return { error: friendlyError(error.message) };
   revalidatePath(`/appointments/${d.appointment_id}`);

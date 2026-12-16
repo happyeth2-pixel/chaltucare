@@ -95,9 +95,9 @@ export function PaymentPanel({
       </div>
 
       <div>
-        <label htmlFor="transaction_ref" className="label text-base">4. Transaction ID</label>
-        <input id="transaction_ref" name="transaction_ref" required maxLength={100} className="input font-mono" placeholder="e.g. FT24123ABC45" />
-        <p className="hint">You can find it in the payment SMS or receipt.</p>
+        <label htmlFor="transaction_ref" className="label text-base">4. Transaction ID <span className="font-normal text-muted">(optional)</span></label>
+        <input id="transaction_ref" name="transaction_ref" maxLength={100} className="input font-mono" placeholder="e.g. FT24123ABC45" />
+        <p className="hint">If you have it, it&apos;s in the payment SMS or receipt. It helps us confirm your payment faster.</p>
       </div>
 
       <FormMessage state={state} />

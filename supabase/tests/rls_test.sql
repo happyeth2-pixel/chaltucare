@@ -88,6 +88,8 @@ select t_eq((select count(*) from appointments where status='confirmed'), 1, 'ap
 set role authenticated; set request.jwt.claim.sub = '00000000-0000-0000-0000-000000000002';
 insert into storage.objects (bucket_id, name) select 'receipts', '00000000-0000-0000-0000-000000000002/' || id || '/r.png' from appointments;
 select t_fail($q$select submit_payment((select id from appointments), 1, 'tx1', '00000000-0000-0000-0000-000000000002/' || (select id from appointments) || '/r.png')$q$, 'reused transaction ref');
+select submit_payment((select id from appointments), 1, null, '00000000-0000-0000-0000-000000000002/' || (select id from appointments) || '/r.png');
+select t_eq((select count(*) from payments where status = 'under_review' and transaction_ref is null), 1, 'payment without transaction ID accepted');
 select t_fail($q$insert into messages (appointment_id, sender_id, body) select appt, auth.uid(), 'spy' from ctx$q$, 'non-participant chat');
 select t_fail($q$select log_call((select appt from ctx), 'room')$q$, 'non-participant joins call');
 reset role;
