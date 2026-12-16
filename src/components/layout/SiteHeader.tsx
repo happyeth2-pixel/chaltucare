@@ -3,6 +3,7 @@ import { getSession, homeFor } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { signOut } from "@/app/actions/auth";
 import { LiveRefresh } from "./LiveRefresh";
+import { IncomingCall } from "./IncomingCall";
 
 export async function SiteHeader() {
   const session = await getSession();
@@ -17,6 +18,7 @@ export async function SiteHeader() {
   return (
     <header className="sticky top-0 z-30 border-b border-line bg-white/90 backdrop-blur">
       {session && <LiveRefresh userId={session.userId} />}
+      {session && <IncomingCall userId={session.userId} />}
       <div className="container-page flex h-16 items-center justify-between gap-3">
         <Link href="/" className="flex items-center gap-2 text-lg font-bold text-brand-700">
           <span aria-hidden className="grid h-8 w-8 place-items-center rounded-lg bg-brand-600 text-white">+</span>

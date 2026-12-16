@@ -15,6 +15,7 @@ export const metadata: Metadata = { title: "Consultation" };
 
 export default async function AppointmentPage(props: PageProps<"/appointments/[id]">) {
   const { id } = await props.params;
+  const sp = await props.searchParams;
   if (!/^[0-9a-f-]{36}$/i.test(id)) notFound();
   const session = await requireSession();
   const supabase = await createClient();
@@ -103,7 +104,9 @@ export default async function AppointmentPage(props: PageProps<"/appointments/[i
           {isParticipant && (appt.status === "confirmed" || appt.status === "completed") && (
             <>
               {appt.status === "confirmed" && callable && (
-                <CallPanel appointmentId={appt.id} userId={session.userId} audioOnly={appt.consult_type === "audio"} opensAt={appt.scheduled_at} />
+                <CallPanel appointmentId={appt.id} audioOnly={appt.consult_type === "audio"}
+                  peerName={isDoctor ? patient?.full_name ?? "the patient" : `Dr. ${doctor?.full_name ?? ""}`}
+                  autoJoin={sp.answer === "1"} />
               )}
               <section>
                 <h2 className="mb-3 text-lg font-semibold">Messages</h2>
