@@ -49,7 +49,7 @@ grant all on ctx to authenticated, anon;
 set role authenticated; set request.jwt.claim.sub = '00000000-0000-0000-0000-000000000001';
 update ctx set appt = book_appointment('00000000-0000-0000-0000-00000000000d', 'video', (select slot from ctx), 'headache');
 select t_eq((select price from appointments where id=(select appt from ctx)), 600, 'price from doctor');
-update appointments set status='confirmed';
+select t_fail($q$update appointments set status='confirmed'$q$, 'patient confirms own appt');
 select t_eq((select count(*) from appointments where status='confirmed'), 0, 'direct update had no effect');
 select t_fail($q$select book_appointment('00000000-0000-0000-0000-00000000000d','video',now() - interval '1 day','x')$q$, 'book in past');
 reset role;
@@ -115,5 +115,5 @@ reset role;
 
 set role anon; set request.jwt.claim.sub = '';
 select t_eq((select count(*) from doctors), 1, 'anon sees approved doctor');
-select t_eq((select count(*) from appointments), 0, 'anon sees no appointments');
+select t_fail($q$select count(*) from appointments$q$, 'anon reads appointments');
 select t_eq((select count(*) from taken_slots('00000000-0000-0000-0000-00000000000d', now(), now() + interval '3 days')), 2, 'taken_slots: Q unpaid hold + P completed');
