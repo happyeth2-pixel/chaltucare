@@ -1,11 +1,12 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import type { Metadata } from "next";
+import { pageMeta } from "@/lib/site";
 import { getSession, safeNext } from "@/lib/auth";
 import { AuthCard } from "@/components/auth/AuthCard";
 import { LoginForm } from "./LoginForm";
 
-export const metadata: Metadata = { title: "Sign in" };
+export const metadata: Metadata = pageMeta({ title: "Sign in", description: "Sign in to ChaltuCare to see your consultations, chat and calls.", path: "/login" });
 
 export default async function LoginPage(props: PageProps<"/login">) {
   const sp = await props.searchParams;

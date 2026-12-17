@@ -1,11 +1,12 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import type { Metadata } from "next";
+import { pageMeta } from "@/lib/site";
 import { getSession, safeNext } from "@/lib/auth";
 import { AuthCard } from "@/components/auth/AuthCard";
 import { RegisterForm } from "./RegisterForm";
 
-export const metadata: Metadata = { title: "Create account" };
+export const metadata: Metadata = pageMeta({ title: "Create an account", description: "Create a free ChaltuCare account in one minute and talk to a doctor from your phone.", path: "/register" });
 
 export default async function RegisterPage(props: PageProps<"/register">) {
   const sp = await props.searchParams;

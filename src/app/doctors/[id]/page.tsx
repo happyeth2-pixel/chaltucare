@@ -8,8 +8,22 @@ import { formatDate } from "@/lib/format";
 import { initials } from "@/components/doctors/DoctorCard";
 import { BookingForm, type BookingOption } from "@/components/booking/BookingForm";
 import type { Availability, DoctorWithProfile } from "@/lib/types";
+import { SITE_URL, jsonLd, pageMeta, publicClient } from "@/lib/site";
 
-export const metadata: Metadata = { title: "Doctor" };
+export async function generateMetadata(props: PageProps<"/doctors/[id]">): Promise<Metadata> {
+  const { id } = await props.params;
+  if (!/^[0-9a-f-]{36}$/i.test(id)) return { title: "Doctor" };
+  const { data: d } = await publicClient().from("doctors")
+    .select("specialty, years_experience, bio, price_chat, price_audio, price_video, offers_chat, offers_audio, offers_video, profile:profiles(full_name)")
+    .eq("id", id).eq("status", "approved").maybeSingle();
+  if (!d) return { title: "Doctor", robots: { index: false } };
+  const name = (d.profile as unknown as { full_name: string } | null)?.full_name ?? "";
+  const prices = [d.offers_chat && d.price_chat, d.offers_audio && d.price_audio, d.offers_video && d.price_video].filter((p): p is number => typeof p === "number");
+  const from = prices.length ? ` From ${Math.min(...prices)} Birr.` : "";
+  const title = `Dr. ${name} — ${d.specialty} online`;
+  const description = `Book a private chat, voice or video consultation with Dr. ${name}, ${d.specialty.toLowerCase()} with ${d.years_experience}+ years of experience.${from} Pay with Telebirr or bank.`;
+  return pageMeta({ title, description, path: `/doctors/${id}`, type: "profile" });
+}
 
 export default async function DoctorPage(props: PageProps<"/doctors/[id]">) {
   const { id } = await props.params;
@@ -37,8 +51,21 @@ export default async function DoctorPage(props: PageProps<"/doctors/[id]">) {
   const name = doctor.profile?.full_name ?? "";
   const isSelf = session?.userId === doctor.id;
 
+  const prices = options.map((o) => o.price);
+  const rated = (reviews ?? []).length;
+  const physician = {
+    "@context": "https://schema.org", "@type": "Physician",
+    name: `Dr. ${name}`, url: `${SITE_URL}/doctors/${doctor.id}`, description: doctor.bio || undefined,
+    medicalSpecialty: /gyn|obstet/i.test(doctor.specialty) ? "Gynecologic" : undefined,
+    knowsAbout: doctor.specialty, availableService: options.map((o) => ({ "@type": "MedicalProcedure", name: `${o.label} consultation (online)` })),
+    priceRange: prices.length ? `${Math.min(...prices)}–${Math.max(...prices)} ETB` : undefined,
+    areaServed: { "@type": "Country", name: "Ethiopia" }, isAcceptingNewPatients: doctor.is_available,
+    ...(rated ? { aggregateRating: { "@type": "AggregateRating", ratingValue: ((reviews ?? []).reduce((a, r) => a + r.rating, 0) / rated).toFixed(1), reviewCount: rated } } : {}),
+  };
+
   return (
     <div className="container-page grid grid-cols-1 gap-5 py-5 sm:py-10 lg:grid-cols-[1fr_1.3fr]">
+      <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(physician)} />
       <aside className="min-w-0 space-y-4">
         <div className="card">
           <div className="flex items-center gap-4">

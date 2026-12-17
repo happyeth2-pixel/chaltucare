@@ -150,6 +150,10 @@ html[data-seen] #loader { display: none; }
 .vine-leaf { transform: scale(0); transition: transform .6s var(--ease-out-soft); }
 .vine-leaf[data-open] { transform: scale(1); }
 
+/* FAQ: hide the default marker; answer fades in when opened */
+.faq summary::-webkit-details-marker { display: none; }
+.faq[open] > p { animation: rise .5s var(--ease-out-soft) both; }
+
 /* Footer social icons take their brand colour on hover */
 .social-icon { transition: background-color .2s, color .2s, transform .2s var(--ease-out-soft); }
 .social-icon:hover, .social-icon:focus-visible { background: var(--brand); color: #fff; transform: translateY(-2px); }

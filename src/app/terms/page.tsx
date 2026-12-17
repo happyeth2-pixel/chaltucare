@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
+import { pageMeta } from "@/lib/site";
 
-export const metadata: Metadata = { title: "Terms & consent" };
+export const metadata: Metadata = pageMeta({ title: "Terms & consent", description: "Terms of use and consent for online consultations on ChaltuCare.", path: "/terms" });
 
 // TEMPLATE — have this reviewed by a qualified lawyer and medical professional before launch.
 export default function TermsPage() {

@@ -1,10 +1,11 @@
 import Link from "next/link";
 import type { Metadata } from "next";
+import { pageMeta } from "@/lib/site";
 import { getSession } from "@/lib/auth";
 import { AuthCard } from "@/components/auth/AuthCard";
 import { ApplyForm } from "./ApplyForm";
 
-export const metadata: Metadata = { title: "Join as a doctor" };
+export const metadata: Metadata = pageMeta({ title: "Join as a doctor", description: "Are you a licensed doctor in Ethiopia? Apply to consult patients online on ChaltuCare by chat, voice and video.", path: "/apply" });
 
 export default async function ApplyPage() {
   const session = await getSession();

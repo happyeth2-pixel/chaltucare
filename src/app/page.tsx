@@ -19,6 +19,21 @@ import { Reveal } from "@/components/motion/Reveal";
 import { Parallax } from "@/components/motion/Parallax";
 import { CountUp } from "@/components/motion/CountUp";
 import { Petal } from "@/components/brand/Logo";
+import type { Metadata } from "next";
+import { SITE_DESCRIPTION, SITE_NAME, SITE_URL, jsonLd, pageMeta } from "@/lib/site";
+import { getSocialLinks } from "@/lib/social";
+
+export const metadata: Metadata = pageMeta({ title: "ChaltuCare — Online Doctor & Gynecologist in Ethiopia", description: SITE_DESCRIPTION, path: "/", absoluteTitle: true });
+
+const FAQ = [
+  { q: "Who can use ChaltuCare?", a: "Anyone in Ethiopia with a phone — women, men and couples. Dr. Chaltu is a gynecologist, so most people ask about pregnancy, periods, family planning, fertility, infections and menopause." },
+  { q: "How do I pay?", a: "After you book, send the amount shown with Telebirr or a bank transfer, then upload a screenshot of the receipt. The transaction ID is optional. We check it and you get a message when it is approved." },
+  { q: "Is my conversation private?", a: "Yes. Only you and your doctor can read your messages, calls are not recorded, and your payment screenshot is only seen by our team." },
+  { q: "What do I need for a video call?", a: "A smartphone with internet. Allow the camera and microphone when your phone asks. A voice call uses less data if your network is slow." },
+  { q: "What if I miss the call?", a: "You will see a missed-call notification, and the doctor can call again. You can also write in the chat at any time once your visit is confirmed." },
+  { q: "Can I cancel?", a: "You can cancel yourself before your payment is approved. After that, message the doctor or contact support." },
+  { q: "Is ChaltuCare for emergencies?", a: "No. In an emergency call 907 or go to the nearest hospital straight away." },
+];
 
 const TOPICS = [
   { icon: Baby, title: "Pregnancy", text: "Before, during and after pregnancy." },
@@ -39,7 +54,7 @@ const STEPS = [
 ];
 
 export default async function Home() {
-  const doctors = await listApprovedDoctors();
+  const [doctors, social] = await Promise.all([listApprovedDoctors(), getSocialLinks()]);
   const dr = doctors.find((d) => /chaltu/i.test(d.profile?.full_name ?? "")) ?? doctors[0];
   const bookHref = dr ? `/doctors/${dr.id}` : "/doctors";
   const modes = dr ? [
@@ -48,8 +63,25 @@ export default async function Home() {
     dr.offers_video && { icon: Video, label: "Video call", text: "See each other face to face.", price: dr.price_video },
   ].filter(Boolean) as { icon: typeof Phone; label: string; text: string; price: number }[] : [];
 
+  const structured = [
+    {
+      "@context": "https://schema.org", "@type": "MedicalOrganization", "@id": `${SITE_URL}/#org`,
+      name: SITE_NAME, url: SITE_URL, logo: `${SITE_URL}/icon.png`, description: SITE_DESCRIPTION,
+      medicalSpecialty: "Gynecologic", areaServed: { "@type": "Country", name: "Ethiopia" },
+      address: { "@type": "PostalAddress", addressLocality: "Addis Ababa", addressCountry: "ET" },
+      sameAs: Object.values(social),
+      ...(dr ? { employee: { "@type": "Physician", name: `Dr. ${dr.profile?.full_name ?? ""}`, url: `${SITE_URL}/doctors/${dr.id}` } } : {}),
+    },
+    { "@context": "https://schema.org", "@type": "WebSite", name: SITE_NAME, url: SITE_URL, publisher: { "@id": `${SITE_URL}/#org` } },
+    {
+      "@context": "https://schema.org", "@type": "FAQPage",
+      mainEntity: FAQ.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })),
+    },
+  ];
+
   return (
     <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(structured)} />
       {/* ── Hero: full-screen photo, big words ── */}
       <section className="relative isolate flex min-h-[calc(100svh-4rem)] items-end overflow-hidden bg-plum-900 text-white">
         <Parallax speed={0.3} className="absolute inset-x-0 -top-[12%] -bottom-[12%] -z-20">
@@ -246,6 +278,24 @@ export default async function Home() {
             </div>
           </section>
         )}
+
+        {/* ── Questions ── */}
+        <section id="faq" className="container-page scroll-mt-20 pt-24 pl-16 sm:pt-32 sm:pl-24" data-vine-node>
+          <Reveal><h2 className="font-display text-4xl leading-tight font-semibold sm:text-6xl">Questions people ask</h2></Reveal>
+          <div className="mt-8 space-y-3">
+            {FAQ.map((f, i) => (
+              <Reveal key={f.q} delay={i * 60}>
+                <details className="faq card group p-0">
+                  <summary className="flex cursor-pointer list-none items-center gap-4 p-5 text-lg font-extrabold sm:p-6">
+                    <span className="flex-1">{f.q}</span>
+                    <span aria-hidden className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-coral-50 text-xl text-coral-600 transition-transform duration-300 group-open:rotate-45">+</span>
+                  </summary>
+                  <p className="px-5 pb-5 text-[17px] leading-relaxed text-muted sm:px-6 sm:pb-6">{f.a}</p>
+                </details>
+              </Reveal>
+            ))}
+          </div>
+        </section>
 
         {/* ── Privacy ── */}
         <section className="container-page pt-24 pl-16 sm:pt-32 sm:pl-24" data-vine-node>

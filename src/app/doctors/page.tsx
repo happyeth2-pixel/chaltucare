@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
+import { pageMeta } from "@/lib/site";
 import { listApprovedDoctors } from "@/lib/data/doctors";
 import { DoctorCard } from "@/components/doctors/DoctorCard";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { EmptyState } from "@/components/ui/EmptyState";
 
-export const metadata: Metadata = { title: "Doctors" };
+export const metadata: Metadata = pageMeta({ title: "Find a doctor online", description: "Choose a doctor in Ethiopia and see prices and open times for chat, voice or video consultations. Book in two minutes and pay with Telebirr or bank.", path: "/doctors" });
 
 export default async function DoctorsPage(props: PageProps<"/doctors">) {
   const sp = await props.searchParams;

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
+import { pageMeta } from "@/lib/site";
 
-export const metadata: Metadata = { title: "Privacy policy" };
+export const metadata: Metadata = pageMeta({ title: "Privacy policy", description: "How ChaltuCare protects your messages, calls, payment receipts and personal details.", path: "/privacy" });
 
 // TEMPLATE — have this reviewed by a qualified lawyer before launch.
 export default function PrivacyPage() {
