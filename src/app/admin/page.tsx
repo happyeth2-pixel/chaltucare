@@ -1,48 +1,94 @@
 import Link from "next/link";
 import type { Metadata } from "next";
+import { ArrowRight, CalendarCheck, CreditCard, Share2, Stethoscope, Users, Wallet, Banknote } from "lucide-react";
+import addis from "../../../public/images/addis.jpg";
 import { requireSession } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { formatBirr, isoDaysAgo } from "@/lib/format";
-import { PageHeader } from "@/components/ui/PageHeader";
+import { DashHero, greeting, todayLabel } from "@/components/dashboard/DashHero";
+import { StatTile } from "@/components/dashboard/StatTile";
+import { AppointmentList, type AppointmentRow } from "@/components/dashboard/AppointmentList";
+import { Reveal } from "@/components/motion/Reveal";
 
 export const metadata: Metadata = { title: "Admin" };
 
+const SHORTCUTS = [
+  { href: "/admin/doctors", label: "Doctors", text: "Approve and manage doctors", icon: Stethoscope, tone: "bg-sage-50 text-sage-700" },
+  { href: "/admin/payment-methods", label: "Payment methods", text: "Telebirr, CBE and others", icon: CreditCard, tone: "bg-coral-50 text-coral-600" },
+  { href: "/admin/social", label: "Social media", text: "Links shown on every page", icon: Share2, tone: "bg-plum-50 text-plum-700" },
+];
+
 export default async function AdminHome() {
-  await requireSession(["admin"]);
+  const session = await requireSession(["admin"]);
   const supabase = await createClient();
   const head = { count: "exact" as const, head: true };
   const since = isoDaysAgo(30);
-  const [reviewing, pendingDoctors, confirmed, patients, revenue] = await Promise.all([
+  const [reviewing, pendingDoctors, confirmed, patients, revenue, latest] = await Promise.all([
     supabase.from("payments").select("id", head).eq("status", "under_review"),
     supabase.from("doctors").select("id", head).eq("status", "pending"),
     supabase.from("appointments").select("id", head).eq("status", "confirmed"),
     supabase.from("profiles").select("id", head).eq("role", "patient"),
     supabase.from("payments").select("amount").eq("status", "approved").gte("reviewed_at", since),
+    supabase.from("appointments")
+      .select("*, doctor:profiles!appointments_doctor_id_fkey(full_name), patient:profiles!appointments_patient_id_fkey(full_name)")
+      .order("created_at", { ascending: false }).limit(6),
   ]);
   const income = (revenue.data ?? []).reduce((s, p) => s + (p.amount as number), 0);
-
-  const tiles = [
-    { label: "Payments to check", value: reviewing.count ?? 0, href: "/admin/payments", urgent: (reviewing.count ?? 0) > 0 },
-    { label: "Doctor applications", value: pendingDoctors.count ?? 0, href: "/admin/doctors", urgent: (pendingDoctors.count ?? 0) > 0 },
-    { label: "Confirmed consultations", value: confirmed.count ?? 0, href: "/admin/appointments" },
-    { label: "Patients", value: patients.count ?? 0 },
-    { label: "Approved payments (30 days)", value: formatBirr(income) },
-  ];
+  const toCheck = reviewing.count ?? 0;
+  const applications = pendingDoctors.count ?? 0;
 
   return (
-    <>
-      <PageHeader title="Admin overview" />
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {tiles.map((t) => {
-          const body = (
-            <div className={`card h-full ${t.urgent ? "border-amber-300 bg-amber-50" : ""}`}>
-              <p className="text-sm text-muted">{t.label}</p>
-              <p className="mt-1 text-3xl font-extrabold">{t.value}</p>
+    <div className="space-y-8">
+      <DashHero image={addis} eyebrow={todayLabel()} title={`${greeting()}, ${session.profile.full_name.split(" ")[0]}`}
+        subtitle={toCheck > 0
+          ? <><strong className="text-white">{toCheck} payment{toCheck === 1 ? "" : "s"}</strong> waiting for you to check.</>
+          : "Everything is checked. Nice work."}>
+        <Link href="/admin/payments" className="btn-primary btn-lg"><Wallet size={20} /> Check payments</Link>
+      </DashHero>
+
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-5">
+        <StatTile icon={Wallet} label="Payments to check" value={toCheck} href="/admin/payments" tone="coral" urgent={toCheck > 0} />
+        <StatTile icon={Stethoscope} label="Doctor applications" value={applications} href="/admin/doctors" tone="sage" urgent={applications > 0} delay={70} />
+        <StatTile icon={CalendarCheck} label="Confirmed visits" value={confirmed.count ?? 0} href="/admin/appointments" delay={140} />
+        <StatTile icon={Users} label="Patients" value={patients.count ?? 0} tone="sage" delay={210} />
+        <div className="col-span-2 lg:col-span-1">
+          <Reveal delay={280} variant="scale" className="h-full">
+            <div className="relative h-full overflow-hidden rounded-3xl bg-plum-700 p-5 text-white">
+              <div aria-hidden className="absolute -right-10 -bottom-12 h-36 w-36 rounded-full bg-coral-400/30" style={{ animation: "float 7s ease-in-out infinite" }} />
+              <span className="relative grid h-12 w-12 place-items-center rounded-2xl bg-white/10 text-coral-200"><Banknote size={22} /></span>
+              <p className="relative mt-4 font-display text-3xl font-semibold sm:text-4xl">{formatBirr(income)}</p>
+              <p className="relative mt-1 text-[15px] font-bold text-plum-100">Approved in the last 30 days</p>
             </div>
-          );
-          return t.href ? <Link key={t.label} href={t.href} className="hover:opacity-90">{body}</Link> : <div key={t.label}>{body}</div>;
-        })}
+          </Reveal>
+        </div>
       </div>
-    </>
+
+      <div className="grid gap-8 lg:grid-cols-[1.6fr_1fr]">
+        <section>
+          <div className="mb-3 flex items-end justify-between">
+            <h2 className="font-display text-2xl font-semibold">Latest bookings</h2>
+            <Link href="/admin/appointments" className="flex items-center gap-1 text-[15px] font-bold text-coral-600">See all <ArrowRight size={16} /></Link>
+          </div>
+          <AppointmentList items={(latest.data ?? []) as AppointmentRow[]} show="both" empty="No bookings yet" />
+        </section>
+        <section>
+          <h2 className="mb-3 font-display text-2xl font-semibold">Manage</h2>
+          <ul className="space-y-3">
+            {SHORTCUTS.map((s, i) => (
+              <Reveal as="li" key={s.href} delay={i * 90} variant="left">
+                <Link href={s.href} className="card group flex items-center gap-4 p-4 transition-transform hover:-translate-y-0.5">
+                  <span className={`grid h-12 w-12 shrink-0 place-items-center rounded-2xl transition-transform duration-300 group-hover:rotate-6 ${s.tone}`}><s.icon size={22} /></span>
+                  <span className="flex-1">
+                    <span className="block font-extrabold">{s.label}</span>
+                    <span className="block text-sm text-muted">{s.text}</span>
+                  </span>
+                  <ArrowRight size={18} className="text-muted transition-transform group-hover:translate-x-1" />
+                </Link>
+              </Reveal>
+            ))}
+          </ul>
+        </section>
+      </div>
+    </div>
   );
 }

@@ -1,9 +1,12 @@
 import Link from "next/link";
+import { Bell } from "lucide-react";
 import { getSession, homeFor } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { signOut } from "@/app/actions/auth";
+import { Logo } from "@/components/brand/Logo";
 import { LiveRefresh } from "./LiveRefresh";
 import { IncomingCall } from "./IncomingCall";
+import { MobileTabBar, type Tab } from "./MobileTabBar";
 
 export async function SiteHeader() {
   const session = await getSession();
@@ -15,42 +18,56 @@ export async function SiteHeader() {
     unread = count ?? 0;
   }
 
+  const role = session?.profile.role;
+  const tabs: Tab[] = !session ? [] : role === "admin" ? [
+    { href: "/admin", label: "Overview", icon: "overview" },
+    { href: "/admin/payments", label: "Payments", icon: "pay" },
+    { href: "/admin/doctors", label: "Doctors", icon: "users" },
+    { href: "/notifications", label: "Alerts", icon: "bell", badge: unread },
+  ] : role === "doctor" ? [
+    { href: "/doctor", label: "Today", icon: "today" },
+    ...(session.doctor?.can_verify_payments ? [{ href: "/doctor/payments", label: "Payments", icon: "pay" as const }] : []),
+    { href: "/doctor/settings", label: "My hours", icon: "hours" },
+    { href: "/notifications", label: "Alerts", icon: "bell", badge: unread },
+    { href: "/profile", label: "Me", icon: "me" },
+  ] : [
+    { href: "/patient", label: "Home", icon: "home" },
+    { href: "/doctors", label: "Doctors", icon: "doctors" },
+    { href: "/notifications", label: "Alerts", icon: "bell", badge: unread },
+    { href: "/profile", label: "Me", icon: "me" },
+  ];
+
   return (
-    <header className="sticky top-0 z-30 border-b border-line bg-white/90 backdrop-blur">
-      {session && <LiveRefresh userId={session.userId} />}
-      {session && <IncomingCall userId={session.userId} />}
-      <div className="container-page flex h-16 items-center justify-between gap-3">
-        <Link href="/" className="flex items-center gap-2 text-lg font-bold text-brand-700">
-          <span aria-hidden className="grid h-8 w-8 place-items-center rounded-lg bg-brand-600 text-white">+</span>
-          ChaltuCare
-        </Link>
-        <nav className="flex items-center gap-1 text-[15px] sm:gap-2">
-          <Link href="/doctors" className="rounded-lg px-3 py-2 font-medium hover:bg-canvas">Doctors</Link>
-          {session ? (
-            <>
-              <Link href={homeFor(session.profile.role)} className="rounded-lg px-3 py-2 font-medium hover:bg-canvas">
-                Dashboard
-              </Link>
-              <Link href="/notifications" className="relative rounded-lg px-3 py-2 font-medium hover:bg-canvas" aria-label={`Notifications, ${unread} unread`}>
-                <span aria-hidden>🔔</span>
-                {unread > 0 && (
-                  <span className="absolute -top-0.5 -right-0.5 grid h-5 min-w-5 place-items-center rounded-full bg-red-600 px-1 text-[11px] font-bold text-white">
-                    {unread > 9 ? "9+" : unread}
-                  </span>
-                )}
-              </Link>
-              <form action={signOut}>
-                <button className="rounded-lg px-3 py-2 font-medium text-muted hover:bg-canvas">Sign out</button>
-              </form>
-            </>
-          ) : (
-            <>
-              <Link href="/login" className="rounded-lg px-3 py-2 font-medium hover:bg-canvas">Sign in</Link>
-              <Link href="/register" className="btn-primary hidden sm:inline-flex">Create account</Link>
-            </>
-          )}
-        </nav>
-      </div>
-    </header>
+    <>
+      <header className="sticky top-0 z-30 border-b border-line/70 bg-canvas">
+        {session && <LiveRefresh userId={session.userId} />}
+        {session && <IncomingCall userId={session.userId} />}
+        <div className="container-page flex h-16 items-center justify-between gap-3">
+          <Link href={session ? homeFor(session.profile.role) : "/"} aria-label="ChaltuCare home"><Logo size={34} /></Link>
+          <nav className="flex items-center gap-1 text-[15px] font-bold">
+            {session ? (
+              <>
+                <Link href="/doctors" className="hidden rounded-xl px-3 py-2 hover:bg-plum-50 md:block">Doctors</Link>
+                <Link href={homeFor(session.profile.role)} className="hidden rounded-xl px-3 py-2 hover:bg-plum-50 md:block">Dashboard</Link>
+                <Link href="/notifications" aria-label={`Notifications, ${unread} unread`} className="relative hidden rounded-xl p-2.5 hover:bg-plum-50 md:block">
+                  <Bell size={20} />
+                  {unread > 0 && <span className="absolute top-1 right-1 grid h-4 min-w-4 place-items-center rounded-full bg-coral-600 px-1 text-[10px] text-white">{unread > 9 ? "9+" : unread}</span>}
+                </Link>
+                <form action={signOut} className="hidden md:block">
+                  <button className="rounded-xl px-3 py-2 text-muted hover:bg-plum-50">Sign out</button>
+                </form>
+              </>
+            ) : (
+              <>
+                <Link href="/doctors" className="hidden rounded-xl px-3 py-2 hover:bg-plum-50 sm:block">Doctors</Link>
+                <Link href="/login" className="rounded-xl px-3 py-2 hover:bg-plum-50">Sign in</Link>
+                <Link href="/register" className="btn-primary hidden min-h-10! py-2! sm:inline-flex">Create account</Link>
+              </>
+            )}
+          </nav>
+        </div>
+      </header>
+      {session && <MobileTabBar tabs={tabs} />}
+    </>
   );
 }

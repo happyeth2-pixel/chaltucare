@@ -1,43 +1,173 @@
 @import "tailwindcss";
 
+/* ChaltuCare — colours taken from the logo.
+   plum  #562a4b (logo "chaltu")   coral #d6786e (logo "care")   sage #7aa88c (logo leaves)
+   Buttons use a deeper coral (coral-600) so white text stays readable (5:1). */
 @theme {
-  --color-brand-50: #effaf8;
-  --color-brand-100: #d6f2ec;
-  --color-brand-200: #aee4d9;
-  --color-brand-500: #14907b;
-  --color-brand-600: #0e7666;
-  --color-brand-700: #0d5f53;
-  --color-brand-900: #0b3b35;
-  --color-ink: #1b2a2f;
-  --color-muted: #5b6b70;
-  --color-line: #e3e9ea;
-  --color-canvas: #f6f8f8;
-  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --color-plum-50: #f8f1f5;
+  --color-plum-100: #efdfe9;
+  --color-plum-200: #dcbfd2;
+  --color-plum-400: #9a6189;
+  --color-plum-500: #7a4268;
+  --color-plum-600: #67355a;
+  --color-plum-700: #562a4b;
+  --color-plum-800: #43203a;
+  --color-plum-900: #2b1a26;
+
+  --color-coral-50: #fcf1ee;
+  --color-coral-100: #f8ddd7;
+  --color-coral-200: #f0bcb2;
+  --color-coral-300: #e49a8e;
+  --color-coral-400: #d6786e;
+  --color-coral-600: #b44f44;
+  --color-coral-700: #993f36;
+
+  --color-sage-50: #eff5f1;
+  --color-sage-100: #dcebe1;
+  --color-sage-200: #c7d6c9;
+  --color-sage-400: #7aa88c;
+  --color-sage-600: #4f7d62;
+  --color-sage-700: #3f654f;
+
+  /* "brand" = plum, kept as an alias so every component shares one accent */
+  --color-brand-50: #f8f1f5;
+  --color-brand-100: #efdfe9;
+  --color-brand-200: #dcbfd2;
+  --color-brand-500: #7a4268;
+  --color-brand-600: #67355a;
+  --color-brand-700: #562a4b;
+  --color-brand-900: #2b1a26;
+
+  --color-ink: #2b1a26;
+  --color-muted: #6e5866;
+  --color-line: #ebe4e2;
+  --color-canvas: #f8f7f3;
+  --color-paper: #fffdfa;
+
+  --font-sans: var(--font-nunito), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-fraunces), ui-serif, Georgia, serif;
+
+  --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 @layer base {
-  html { color-scheme: light; }
-  body { @apply bg-canvas text-ink antialiased; }
-  h1, h2, h3 { @apply tracking-tight text-ink; }
-  :focus-visible { @apply outline-2 outline-offset-2 outline-brand-500; }
+  html { color-scheme: light; -webkit-tap-highlight-color: transparent; }
+  body { @apply bg-canvas text-ink antialiased; text-rendering: optimizeLegibility; }
+  h1, h2, h3 { @apply text-ink; letter-spacing: -0.015em; }
+  :focus-visible { @apply outline-2 outline-offset-2 outline-coral-600; }
+  ::selection { @apply bg-coral-100 text-plum-900; }
 }
 
 @utility container-page { @apply mx-auto w-full max-w-6xl px-4 sm:px-6; }
-@utility card { @apply rounded-2xl border border-line bg-white p-5 shadow-sm; }
+@utility font-display { font-family: var(--font-display); font-optical-sizing: auto; }
+@utility card { @apply rounded-3xl border border-line bg-paper p-5; box-shadow: 0 1px 0 rgb(86 42 75 / 0.04), 0 8px 24px -16px rgb(86 42 75 / 0.18); }
 @utility btn {
-    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-5 py-2.5 text-[15px] font-semibold
-           transition disabled:cursor-not-allowed disabled:opacity-60;
-  }
-@utility btn-primary { @apply btn bg-brand-600 text-white hover:bg-brand-700; }
-@utility btn-secondary { @apply btn border border-line bg-white text-ink hover:bg-canvas; }
-@utility btn-danger { @apply btn bg-red-600 text-white hover:bg-red-700; }
-@utility btn-lg { @apply min-h-14! px-7! text-lg!; }
-@utility label { @apply mb-1.5 block text-sm font-medium text-ink; }
+  @apply inline-flex min-h-12 select-none items-center justify-center gap-2 rounded-2xl px-5 py-3 text-[16px] font-bold
+         transition-[background-color,transform,box-shadow] duration-150 active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-60;
+}
+@utility btn-primary { @apply btn bg-coral-600 text-white hover:bg-coral-700; box-shadow: 0 10px 20px -12px rgb(180 79 68 / 0.7); }
+@utility btn-dark { @apply btn bg-plum-700 text-white hover:bg-plum-800; }
+@utility btn-secondary { @apply btn border-2 border-line bg-paper text-ink hover:border-plum-200; }
+@utility btn-danger { @apply btn bg-red-700 text-white hover:bg-red-800; }
+@utility btn-lg { @apply min-h-14! rounded-2xl! px-7! text-lg!; }
+@utility label { @apply mb-1.5 block text-[15px] font-bold text-ink; }
 @utility input {
-    @apply block w-full rounded-xl border border-line bg-white px-3.5 py-2.5 text-[15px] text-ink
-           placeholder:text-muted/70 focus:border-brand-500 focus:ring-2 focus:ring-brand-100 focus:outline-none;
-  }
+  @apply block w-full rounded-2xl border-2 border-line bg-paper px-4 py-3 text-[16px] text-ink
+         placeholder:text-muted/60 focus:border-plum-400 focus:outline-none;
+}
 @utility hint { @apply mt-1 text-sm text-muted; }
-@utility alert-error { @apply rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800; }
-@utility alert-ok { @apply rounded-xl border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-800; }
-@utility alert-info { @apply rounded-xl border border-brand-200 bg-brand-50 px-4 py-3 text-sm text-brand-900; }
+@utility alert-error { @apply rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-[15px] text-red-800; }
+@utility alert-ok { @apply rounded-2xl border border-sage-200 bg-sage-50 px-4 py-3 text-[15px] text-sage-700; }
+@utility alert-info { @apply rounded-2xl border border-plum-100 bg-plum-50 px-4 py-3 text-[15px] text-plum-800; }
+
+/* ── Motion ────────────────────────────────────────────────────────────
+   Only transform/opacity are animated, so the browser can do it on the GPU. */
+
+/* Scroll reveal: <Reveal> adds data-shown when the element enters the screen. */
+[data-reveal] { opacity: 0; transform: translate3d(0, 28px, 0); transition: opacity .7s var(--ease-out-soft), transform .7s var(--ease-out-soft); transition-delay: var(--d, 0ms); }
+[data-reveal="left"] { transform: translate3d(-28px, 0, 0); }
+[data-reveal="scale"] { transform: scale(.94); }
+[data-reveal][data-shown] { opacity: 1; transform: none; }
+
+/* Photo "curtain" reveal: a coral sheet slides away and the photo settles from a slight zoom */
+[data-reveal="curtain"] { opacity: 1; transform: none; position: relative; overflow: hidden; isolation: isolate; }
+[data-reveal="curtain"]::after { content: ""; position: absolute; inset: 0; z-index: 2; background: var(--color-coral-200);
+  transform-origin: top; transition: transform 1.1s var(--ease-out-soft); transition-delay: var(--d, 0ms); }
+[data-reveal="curtain"][data-shown]::after { transform: scaleY(0); transform-origin: bottom; }
+[data-reveal="curtain"] img { transform: scale(1.2); transition: transform 1.8s var(--ease-out-soft); transition-delay: var(--d, 0ms); }
+[data-reveal="curtain"][data-shown] img { transform: scale(1); }
+
+@keyframes float { 0%, 100% { transform: translate3d(0, 0, 0) rotate(var(--r, 0deg)); } 50% { transform: translate3d(0, -10px, 0) rotate(calc(var(--r, 0deg) + 6deg)); } }
+@keyframes spin-slow { to { transform: rotate(360deg); } }
+@keyframes bloom { from { transform: scale(0) rotate(-90deg); } to { transform: scale(1) rotate(0); } }
+@keyframes pulse-ring { 0% { transform: scale(.9); opacity: .55; } 100% { transform: scale(1.6); opacity: 0; } }
+@keyframes rise { from { opacity: 0; transform: translate3d(0, 110%, 0); } to { opacity: 1; transform: none; } }
+@keyframes dots-in { from { opacity: 0; transform: scale(.4); } to { opacity: 1; transform: none; } }
+
+@keyframes hero-zoom { from { transform: scale(1.18); } to { transform: scale(1.02); } }
+.hero-zoom { animation: hero-zoom 2.4s var(--ease-out-soft) both; }
+@keyframes grow-x { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes marquee { to { transform: translate3d(-50%, 0, 0); } }
+.marquee { display: flex; width: max-content; animation: marquee 32s linear infinite; }
+@keyframes nudge { 0%, 100% { transform: translate3d(0, 0, 0); } 50% { transform: translate3d(0, 8px, 0); } }
+@keyframes ring-shake { 0%, 60%, 100% { transform: rotate(0); } 10%, 30%, 50% { transform: rotate(-14deg); } 20%, 40% { transform: rotate(14deg); } }
+
+/* Hero words rise in one after another */
+.rise-word { display: inline-block; overflow: hidden; vertical-align: top; padding-bottom: .08em; }
+.rise-word > span { display: inline-block; animation: rise .9s var(--ease-out-soft) both; animation-delay: var(--d, 0ms); }
+
+/* Dot-matrix field: the hero image grows out of a grid of glowing dots */
+.dot-field {
+  background-image: radial-gradient(circle at center, rgb(214 120 110 / .55) 1.3px, transparent 1.6px);
+  background-size: 18px 18px;
+  -webkit-mask-image: radial-gradient(closest-side, #000 35%, transparent);
+          mask-image: radial-gradient(closest-side, #000 35%, transparent);
+  animation: dots-in 1.2s var(--ease-out-soft) both;
+}
+
+/* Page loader (first visit of a session only — see Loader.tsx) */
+html[data-seen] #loader { display: none; }
+#loader { transition: opacity .5s ease, visibility .5s; }
+#loader[data-done] { opacity: 0; visibility: hidden; }
+#loader .piece { background-image: url(/brand/mark-512.webp); background-size: 700% 700%; opacity: 0;
+  animation: piece-in 1s var(--ease-out-soft) var(--d) both; will-change: transform, opacity; }
+@keyframes piece-in {
+  from { opacity: 0; transform: translate3d(var(--x), var(--y), 0) rotate(var(--r)) scale(.3); }
+  60% { opacity: 1; }
+  to { opacity: 1; transform: none; }
+}
+/* once assembled: one soft "heartbeat" of the whole logo */
+#loader .assemble { animation: logo-beat .7s var(--ease-out-soft) 1.3s both; }
+@keyframes logo-beat { 0% { transform: scale(1); } 40% { transform: scale(1.06); } 100% { transform: scale(1); } }
+#loader .assemble-ring { opacity: 0; animation: ring-out 1.1s ease-out 1.3s both; }
+@keyframes ring-out { from { opacity: .8; transform: scale(.85); } to { opacity: 0; transform: scale(1.5); } }
+#loader .loader-letter { animation: rise .7s var(--ease-out-soft) var(--d) both; }
+
+/* Scroll vine: flowers bloom as the line reaches them */
+.vine-flower { transform: scale(0) rotate(-90deg); transition: transform .8s var(--ease-out-soft); }
+.vine-flower[data-open] { transform: scale(1) rotate(0); }
+.vine-bud-halo { transform-box: fill-box; transform-origin: center; animation: pulse-ring 1.8s ease-out infinite; }
+.vine-leaf { transform: scale(0); transition: transform .6s var(--ease-out-soft); }
+.vine-leaf[data-open] { transform: scale(1); }
+
+/* Footer social icons take their brand colour on hover */
+.social-icon { transition: background-color .2s, color .2s, transform .2s var(--ease-out-soft); }
+.social-icon:hover, .social-icon:focus-visible { background: var(--brand); color: #fff; transform: translateY(-2px); }
+
+/* Dashboard lists: rows slide in one after another */
+@keyframes slide-in { from { opacity: 0; transform: translate3d(-14px, 0, 0); } to { opacity: 1; transform: none; } }
+.list-in > li { animation: slide-in .55s var(--ease-out-soft) both; animation-delay: calc(var(--i, 0) * 60ms + 150ms); }
+
+/* Below-the-fold sections skip rendering work until they're near the screen */
+.lazy-section { content-visibility: auto; contain-intrinsic-size: auto 700px; }
+
+/* Space for the mobile bottom tab bar */
+.has-tabbar { padding-bottom: calc(76px + env(safe-area-inset-bottom)); }
+@media (min-width: 768px) { .has-tabbar { padding-bottom: 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+  [data-reveal] { opacity: 1; transform: none; }
+  [data-reveal="curtain"]::after { display: none; }
+  [data-reveal="curtain"] img { transform: none; }
+}

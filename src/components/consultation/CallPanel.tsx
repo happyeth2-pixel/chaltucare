@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { LiveKitRoom, VideoConference, AudioConference } from "@livekit/components-react";
 import "@livekit/components-styles";
+import { Phone, Video } from "lucide-react";
 
 interface Joined { token: string; url: string; audioOnly: boolean }
 
@@ -71,13 +72,16 @@ export function CallPanel({
   }
 
   return (
-    <div className="rounded-2xl border border-line bg-white p-5 text-center">
-      <p className="text-3xl" aria-hidden>{audioOnly ? "📞" : "🎥"}</p>
-      <p className="mt-2 font-semibold">{audioOnly ? "Voice call" : "Video call"} with {peerName}</p>
+    <div className="card p-6 text-center">
+      <span className="relative mx-auto grid h-16 w-16 place-items-center rounded-full bg-sage-600 text-white">
+        <span className="absolute inset-0 rounded-full bg-sage-400" style={{ animation: "pulse-ring 2s ease-out infinite" }} />
+        <span className="relative">{audioOnly ? <Phone size={28} /> : <Video size={28} />}</span>
+      </span>
+      <p className="mt-3 text-lg font-extrabold">{audioOnly ? "Voice call" : "Video call"} with {peerName}</p>
       <p className="mt-1 text-sm text-muted">
         Their phone will ring. Allow microphone{audioOnly ? "" : " and camera"} access when asked.
       </p>
-      <button onClick={join} disabled={busy} className="btn-primary btn-lg mt-4 w-full sm:w-auto">
+      <button onClick={join} disabled={busy} className="btn btn-lg mt-5 w-full bg-sage-600 text-white hover:bg-sage-700 sm:w-auto">
         {busy ? "Connecting…" : `Call ${peerName}`}
       </button>
       {error && <p role="alert" className="alert-error mt-3">{error}</p>}

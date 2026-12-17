@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { createClient, subscribeAsUser } from "@/lib/supabase/client";
 import { formatTime } from "@/lib/format";
 import type { Message } from "@/lib/types";
+import { FileText, Paperclip, SendHorizontal } from "lucide-react";
 
 const MAX_FILE = 10 * 1024 * 1024;
 
@@ -22,7 +23,7 @@ export function ChatPanel({
   const [sending, setSending] = useState(false);
   const [error, setError] = useState("");
   const [urls, setUrls] = useState<Record<string, string>>({});
-  const bottom = useRef<HTMLDivElement>(null);
+  const scroller = useRef<HTMLDivElement>(null);
   const fileInput = useRef<HTMLInputElement>(null);
 
   // Live updates: new messages for this appointment (RLS makes sure only participants receive them).
@@ -38,7 +39,8 @@ export function ChatPanel({
         }));
   }, [supabase, appointmentId]);
 
-  useEffect(() => { bottom.current?.scrollIntoView({ behavior: "smooth", block: "end" }); }, [messages.length]);
+  // Keep the newest message in view — scroll only the message box, never the whole page.
+  useEffect(() => { const el = scroller.current; if (el) el.scrollTo({ top: el.scrollHeight, behavior: "smooth" }); }, [messages.length]);
 
   // Private attachments: fetch short-lived signed URLs.
   useEffect(() => {
@@ -84,10 +86,10 @@ export function ChatPanel({
   }
 
   return (
-    <div className="flex h-[60vh] min-h-[420px] flex-col overflow-hidden rounded-2xl border border-line bg-white">
-      <div className="flex-1 space-y-3 overflow-y-auto p-4" aria-live="polite">
+    <div className="flex h-[62vh] min-h-[420px] flex-col overflow-hidden rounded-3xl border border-line bg-paper">
+      <div ref={scroller} className="flex-1 space-y-3 overflow-y-auto overscroll-contain p-4" aria-live="polite">
         {messages.length === 0 && (
-          <p className="py-10 text-center text-muted">{canSend ? "Say hello 👋 Your messages are private." : "No messages."}</p>
+          <p className="py-10 text-center text-muted">{canSend ? "Say hello. Your messages are private." : "No messages."}</p>
         )}
         {messages.map((m) => {
           const mine = m.sender_id === userId;
@@ -95,10 +97,10 @@ export function ChatPanel({
           const isPdf = m.attachment_path?.endsWith(".pdf");
           return (
             <div key={m.id} className={`flex flex-col ${mine ? "items-end" : "items-start"}`}>
-              <div className={`max-w-[85%] rounded-2xl px-4 py-2.5 ${mine ? "rounded-tr-sm bg-brand-600 text-white" : "rounded-tl-sm bg-canvas"}`}>
+              <div className={`max-w-[85%] rounded-3xl px-4 py-2.5 text-[16px] ${mine ? "rounded-tr-md bg-plum-700 text-white" : "rounded-tl-md bg-coral-50"}`}>
                 {m.attachment_path && (
                   url ? (isPdf
-                    ? <a href={url} target="_blank" rel="noreferrer" className="underline">📄 Open PDF</a>
+                    ? <a href={url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 underline"><FileText size={16} /> Open PDF</a>
                     // eslint-disable-next-line @next/next/no-img-element
                     : <a href={url} target="_blank" rel="noreferrer"><img src={url} alt="Shared photo" className="max-h-64 rounded-lg" /></a>)
                     : <span className="opacity-70">Loading attachment…</span>
@@ -109,17 +111,16 @@ export function ChatPanel({
             </div>
           );
         })}
-        <div ref={bottom} />
       </div>
       {canSend ? (
         <form onSubmit={onSubmit} className="flex items-end gap-2 border-t border-line p-3">
           <input ref={fileInput} type="file" accept="image/jpeg,image/png,image/webp,application/pdf" onChange={onFile} className="hidden" />
           <button type="button" onClick={() => fileInput.current?.click()} disabled={sending}
-            className="btn-secondary h-11 w-11 shrink-0 px-0" aria-label="Attach a photo or PDF">📎</button>
+            className="btn-secondary h-12 w-12 shrink-0 px-0!" aria-label="Attach a photo or PDF"><Paperclip size={20} /></button>
           <textarea value={text} onChange={(e) => setText(e.target.value)} rows={1} maxLength={4000}
             onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); onSubmit(e); } }}
             placeholder="Type a message…" aria-label="Message" className="input max-h-32 min-h-11 resize-none" />
-          <button disabled={sending || !text.trim()} className="btn-primary shrink-0">Send</button>
+          <button disabled={sending || !text.trim()} className="btn-primary h-12 w-12 shrink-0 px-0!" aria-label="Send"><SendHorizontal size={20} /></button>
         </form>
       ) : (
         <p className="border-t border-line bg-canvas p-3 text-center text-sm text-muted">This conversation is closed.</p>

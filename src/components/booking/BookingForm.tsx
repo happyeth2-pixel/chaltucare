@@ -7,8 +7,9 @@ import { FormMessage } from "@/components/ui/FormMessage";
 import { formatBirr } from "@/lib/format";
 import type { SlotDay } from "@/lib/slots";
 import type { ConsultType } from "@/lib/types";
+import { ConsultIcon } from "@/components/ui/ConsultIcon";
 
-export interface BookingOption { type: ConsultType; label: string; icon: string; price: number }
+export interface BookingOption { type: ConsultType; label: string; icon: ConsultType; price: number }
 
 export function BookingForm({ doctorId, options, days }: { doctorId: string; options: BookingOption[]; days: SlotDay[] }) {
   const [state, action] = useActionState(bookAppointment, null);
@@ -29,12 +30,12 @@ export function BookingForm({ doctorId, options, days }: { doctorId: string; opt
 
       <fieldset>
         <legend className="label text-base">1. How do you want to talk?</legend>
-        <div className="grid gap-3 sm:grid-cols-3">
+        <div className="grid grid-cols-3 gap-2 sm:gap-3">
           {options.map((o) => (
             <button key={o.type} type="button" onClick={() => setType(o.type)} aria-pressed={type === o.type}
-              className={`rounded-xl border-2 p-4 text-left transition ${type === o.type ? "border-brand-600 bg-brand-50" : "border-line bg-white hover:border-brand-200"}`}>
-              <span className="text-2xl" aria-hidden>{o.icon}</span>
-              <span className="mt-1 block font-semibold">{o.label}</span>
+              className={`min-w-0 rounded-2xl border-2 p-3 text-left transition active:scale-[0.98] sm:p-4 ${type === o.type ? "border-coral-600 bg-coral-50" : "border-line bg-paper"}`}>
+              <span className={`grid h-11 w-11 place-items-center rounded-2xl ${type === o.type ? "bg-coral-600 text-white" : "bg-coral-50 text-coral-600"}`}><ConsultIcon type={o.icon} size={22} /></span>
+              <span className="mt-2 block text-[15px] leading-tight font-extrabold sm:text-[17px]">{o.label}</span>
               <span className="text-sm text-muted">{formatBirr(o.price)}</span>
             </button>
           ))}
@@ -46,7 +47,7 @@ export function BookingForm({ doctorId, options, days }: { doctorId: string; opt
         <div className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1">
           {days.map((d) => (
             <button key={d.key} type="button" onClick={() => { setDayKey(d.key); setSlot(""); }} aria-pressed={d.key === dayKey}
-              className={`shrink-0 rounded-xl border-2 px-4 py-2.5 text-sm font-semibold ${d.key === dayKey ? "border-brand-600 bg-brand-50 text-brand-700" : "border-line bg-white"}`}>
+              className={`shrink-0 rounded-2xl border-2 px-4 py-3 text-[15px] font-bold ${d.key === dayKey ? "border-plum-700 bg-plum-700 text-white" : "border-line bg-paper"}`}>
               {d.label}
             </button>
           ))}
@@ -58,7 +59,7 @@ export function BookingForm({ doctorId, options, days }: { doctorId: string; opt
         <div className="grid grid-cols-3 gap-2 sm:grid-cols-5">
           {day?.slots.map((s) => (
             <button key={s.iso} type="button" onClick={() => setSlot(s.iso)} aria-pressed={slot === s.iso}
-              className={`rounded-xl border-2 py-2.5 font-semibold ${slot === s.iso ? "border-brand-600 bg-brand-600 text-white" : "border-line bg-white hover:border-brand-200"}`}>
+              className={`rounded-2xl border-2 py-3 text-[16px] font-bold active:scale-95 ${slot === s.iso ? "border-coral-600 bg-coral-600 text-white" : "border-line bg-paper"}`}>
               {s.label}
             </button>
           ))}

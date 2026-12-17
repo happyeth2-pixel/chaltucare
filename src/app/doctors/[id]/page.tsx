@@ -28,9 +28,9 @@ export default async function DoctorPage(props: PageProps<"/doctors/[id]">) {
   if (!doctor) notFound();
 
   const options: BookingOption[] = [
-    doctor.offers_chat && { type: "chat" as const, label: "Chat", icon: "💬", price: doctor.price_chat },
-    doctor.offers_audio && { type: "audio" as const, label: "Voice call", icon: "📞", price: doctor.price_audio },
-    doctor.offers_video && { type: "video" as const, label: "Video call", icon: "🎥", price: doctor.price_video },
+    doctor.offers_chat && { type: "chat" as const, label: "Chat", icon: "chat", price: doctor.price_chat },
+    doctor.offers_audio && { type: "audio" as const, label: "Voice call", icon: "audio", price: doctor.price_audio },
+    doctor.offers_video && { type: "video" as const, label: "Video call", icon: "video", price: doctor.price_video },
   ].filter((o): o is BookingOption => Boolean(o));
 
   const days = buildSlots((windows ?? []) as Availability[], doctor.slot_minutes, (taken ?? []) as string[]);
@@ -38,14 +38,14 @@ export default async function DoctorPage(props: PageProps<"/doctors/[id]">) {
   const isSelf = session?.userId === doctor.id;
 
   return (
-    <div className="container-page grid gap-6 py-10 lg:grid-cols-[1fr_1.3fr]">
-      <aside className="space-y-4">
+    <div className="container-page grid grid-cols-1 gap-5 py-5 sm:py-10 lg:grid-cols-[1fr_1.3fr]">
+      <aside className="min-w-0 space-y-4">
         <div className="card">
           <div className="flex items-center gap-4">
-            <div className="grid h-20 w-20 place-items-center rounded-full bg-brand-100 text-2xl font-bold text-brand-700">{initials(name)}</div>
+            <div className="grid h-20 w-20 shrink-0 place-items-center rounded-full bg-plum-700 font-display text-3xl font-semibold text-white italic">{initials(name)}</div>
             <div>
-              <h1 className="text-2xl font-bold">Dr. {name}</h1>
-              <p className="text-muted">{doctor.specialty} · {doctor.years_experience} years</p>
+              <h1 className="font-display text-2xl font-semibold">Dr. {name}</h1>
+              <p className="font-bold text-muted">{doctor.specialty} · {doctor.years_experience}+ years</p>
             </div>
           </div>
           {doctor.bio && <p className="mt-4 whitespace-pre-line">{doctor.bio}</p>}
@@ -73,8 +73,8 @@ export default async function DoctorPage(props: PageProps<"/doctors/[id]">) {
         )}
       </aside>
 
-      <section className="card p-6">
-        <h2 className="mb-5 text-xl font-bold">Book a consultation</h2>
+      <section className="card min-w-0 p-5 sm:p-6">
+        <h2 className="mb-5 font-display text-2xl font-semibold">Book a consultation</h2>
         {!doctor.is_available ? (
           <p className="alert-info">Dr. {name} is not taking new bookings right now.</p>
         ) : isSelf ? (

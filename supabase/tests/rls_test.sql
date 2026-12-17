@@ -119,3 +119,17 @@ set role anon; set request.jwt.claim.sub = '';
 select t_eq((select count(*) from doctors), 1, 'anon sees approved doctor');
 select t_fail($q$select count(*) from appointments$q$, 'anon reads appointments');
 select t_eq((select count(*) from taken_slots('00000000-0000-0000-0000-00000000000d', now(), now() + interval '3 days')), 2, 'taken_slots: Q unpaid hold + P completed');
+
+-- social links: admin writes, everyone reads, nobody else writes
+set role authenticated; set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000a';
+insert into social_links (platform, url) values ('facebook', 'https://facebook.com/chaltucare');
+select t_fail($q$insert into social_links (platform, url) values ('tiktok', 'javascript:alert(1)')$q$, 'non-https social link');
+reset role;
+set role authenticated; set request.jwt.claim.sub = '00000000-0000-0000-0000-000000000001';
+select t_fail($q$insert into social_links (platform, url) values ('instagram', 'https://evil.example')$q$, 'patient adds social link');
+update social_links set url = 'https://evil.example';
+reset role;
+select t_eq((select count(*) from social_links where url = 'https://facebook.com/chaltucare'), 1, 'patient cannot change social link');
+set role anon; set request.jwt.claim.sub = '';
+select t_eq((select count(*) from social_links), 1, 'anon reads social links');
+reset role;

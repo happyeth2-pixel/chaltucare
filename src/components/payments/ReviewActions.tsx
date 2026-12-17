@@ -31,8 +31,8 @@ export function ReviewActions({ appointmentId }: { appointmentId: string }) {
           <input type="hidden" name="decision" value="approve" />
           <FormMessage state={state} />
           <div className="flex gap-2">
-            <SubmitButton className="btn-primary" pendingText="Approving…">✓ Approve</SubmitButton>
-            <button type="button" onClick={() => setRejecting(true)} className="btn-secondary text-red-700">✕ Reject</button>
+            <SubmitButton className="btn-primary" pendingText="Approving…">Approve</SubmitButton>
+            <button type="button" onClick={() => setRejecting(true)} className="btn-secondary text-red-700">Reject</button>
           </div>
         </>
       )}

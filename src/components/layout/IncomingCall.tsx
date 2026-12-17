@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient, subscribeAsUser } from "@/lib/supabase/client";
 import { getActiveCall } from "@/components/consultation/CallPanel";
+import { Phone, PhoneOff, Video } from "lucide-react";
 
 interface Ringing { appointmentId: string; from: string; video: boolean }
 
@@ -74,17 +75,18 @@ export function IncomingCall({ userId }: { userId: string }) {
 
   return (
     <div role="alertdialog" aria-modal="true" aria-labelledby="incoming-title"
-      className="fixed inset-0 z-50 grid place-items-center bg-brand-900/70 p-4 backdrop-blur-sm">
+      className="fixed inset-0 z-50 grid place-items-center bg-plum-900/80 p-4">
       <div className="w-full max-w-sm rounded-3xl bg-white p-8 text-center shadow-2xl">
-        <div className="mx-auto grid h-20 w-20 animate-pulse place-items-center rounded-full bg-brand-100 text-4xl" aria-hidden>
-          {ringing.video ? "🎥" : "📞"}
+        <div className="relative mx-auto grid h-24 w-24 place-items-center rounded-full bg-sage-600 text-white" aria-hidden>
+          <span className="absolute inset-0 rounded-full bg-sage-400" style={{ animation: "pulse-ring 1.4s ease-out infinite" }} />
+          <span className="relative">{ringing.video ? <Video size={40} /> : <Phone size={40} />}</span>
         </div>
         <p className="mt-4 text-sm font-medium text-muted">Incoming {ringing.video ? "video" : "voice"} call</p>
         <h2 id="incoming-title" className="mt-1 text-2xl font-bold">{ringing.from}</h2>
         <div className="mt-8 grid grid-cols-2 gap-3">
-          <button onClick={() => setRinging(null)} className="btn-danger btn-lg">Decline</button>
+          <button onClick={() => setRinging(null)} className="btn-danger btn-lg"><PhoneOff size={20} /> Decline</button>
           <button autoFocus onClick={() => { const id = ringing.appointmentId; setRinging(null); router.push(`/appointments/${id}?answer=1`); }}
-            className="btn btn-lg bg-green-600 text-white hover:bg-green-700">Answer</button>
+            className="btn btn-lg bg-sage-600 text-white hover:bg-sage-700"><Phone size={20} /> Answer</button>
         </div>
       </div>
     </div>

@@ -5,6 +5,9 @@ import { requireSession } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { APPOINTMENT_STATUS, CONSULT_LABEL, PAYMENT_STATUS, formatBirr, formatDateTime, isHoldExpired } from "@/lib/format";
 import { Badge } from "@/components/ui/Badge";
+import { StatusSteps } from "@/components/ui/StatusSteps";
+import { ConsultIcon } from "@/components/ui/ConsultIcon";
+import { ArrowLeft, Hourglass } from "lucide-react";
 import { PaymentPanel } from "@/components/payments/PaymentPanel";
 import { ChatPanel } from "@/components/consultation/ChatPanel";
 import { CallPanel } from "@/components/consultation/CallPanel";
@@ -57,20 +60,24 @@ export default async function AppointmentPage(props: PageProps<"/appointments/[i
   const callable = appt.consult_type !== "chat";
 
   return (
-    <div className="container-page py-8">
-      <Link href="/dashboard" className="text-sm font-medium text-brand-700 hover:underline">← Back to dashboard</Link>
+    <div className="container-page py-4 sm:py-8">
+      <Link href="/dashboard" className="inline-flex items-center gap-1.5 rounded-xl py-2 text-[15px] font-bold text-plum-700"><ArrowLeft size={18} /> Back</Link>
 
-      <div className="mt-3 mb-6 flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-        <div>
-          <h1 className="text-2xl font-bold sm:text-3xl">
+      <div className="mt-2 mb-5 flex items-start gap-3">
+        <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-coral-50 text-coral-600"><ConsultIcon type={appt.consult_type} size={24} /></span>
+        <div className="min-w-0 flex-1">
+          <h1 className="font-display text-2xl leading-tight font-semibold break-words sm:text-3xl">
             {isDoctor ? patient?.full_name : `Dr. ${doctor?.full_name}`}
           </h1>
-          <p className="mt-1 text-muted">
+          <p className="mt-0.5 text-[15px] text-muted">
             {CONSULT_LABEL[appt.consult_type]} · {formatDateTime(appt.scheduled_at)} · {appt.duration_minutes} min · {formatBirr(appt.price)}
           </p>
         </div>
-        <Badge tone={holdExpired ? "red" : status.tone}>{holdExpired ? "Booking expired" : status.label}</Badge>
+        <Badge tone={holdExpired ? "red" : status.tone}>{holdExpired ? "Expired" : status.label}</Badge>
       </div>
+      {isPatient && !holdExpired && appt.status !== "completed" && (
+        <div className="card mb-5 p-4"><StatusSteps status={appt.status} /></div>
+      )}
 
       <div className="grid gap-6 lg:grid-cols-[1.5fr_1fr]">
         <div className="space-y-6">
@@ -92,8 +99,8 @@ export default async function AppointmentPage(props: PageProps<"/appointments/[i
 
           {appt.status === "payment_review" && (
             <div className="card p-6 text-center">
-              <p className="text-4xl" aria-hidden>⏳</p>
-              <h2 className="mt-2 text-xl font-bold">{isPatient ? "We are checking your payment" : "Payment is being checked"}</h2>
+              <span className="mx-auto grid h-16 w-16 place-items-center rounded-full bg-plum-50 text-plum-700" aria-hidden><Hourglass size={28} /></span>
+              <h2 className="mt-3 text-xl font-extrabold">{isPatient ? "We are checking your payment" : "Payment is being checked"}</h2>
               <p className="mt-1 text-muted">
                 {isPatient ? "This usually takes less than an hour during working hours. This page updates by itself." : "The consultation opens once the payment is approved."}
               </p>

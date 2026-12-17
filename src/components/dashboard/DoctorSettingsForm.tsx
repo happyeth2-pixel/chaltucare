@@ -9,7 +9,7 @@ import type { Doctor } from "@/lib/types";
 export function DoctorSettingsForm({ doctor }: { doctor: Doctor }) {
   const [state, action] = useActionState(saveDoctorSettings, null);
   const modes = [
-    { key: "chat", label: "💬 Chat" }, { key: "audio", label: "📞 Voice call" }, { key: "video", label: "🎥 Video call" },
+    { key: "chat", label: "Chat" }, { key: "audio", label: "Voice call" }, { key: "video", label: "Video call" },
   ] as const;
   return (
     <form action={action} className="space-y-4">

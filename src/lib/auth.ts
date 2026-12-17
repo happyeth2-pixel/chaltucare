@@ -14,14 +14,18 @@ export interface Session {
 /** The signed-in user with profile (and doctor row, if any). Cached per request. */
 export const getSession = cache(async (): Promise<Session | null> => {
   const supabase = await createClient();
-  const { data: { user } } = await supabase.auth.getUser();
-  if (!user) return null;
+  // getClaims() verifies the login token's signature locally (keys are cached), so it
+  // doesn't make a network round-trip on every page like getUser() does.
+  const { data } = await supabase.auth.getClaims();
+  const claims = data?.claims;
+  if (!claims?.sub) return null;
+  const userId = claims.sub;
   const [{ data: profile }, { data: doctor }] = await Promise.all([
-    supabase.from("profiles").select("*").eq("id", user.id).single<Profile>(),
-    supabase.from("doctors").select("*").eq("id", user.id).maybeSingle<Doctor>(),
+    supabase.from("profiles").select("*").eq("id", userId).single<Profile>(),
+    supabase.from("doctors").select("*").eq("id", userId).maybeSingle<Doctor>(),
   ]);
   if (!profile) return null;
-  return { userId: user.id, email: user.email, profile, doctor };
+  return { userId, email: typeof claims.email === "string" ? claims.email : undefined, profile, doctor };
 });
 
 /** Require a signed-in user (optionally with one of the given roles); otherwise redirect. */

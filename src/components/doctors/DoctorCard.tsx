@@ -28,7 +28,7 @@ export function DoctorCard({ doctor }: { doctor: DoctorWithProfile & { rating: R
       </div>
       <div className="mt-auto flex items-center justify-between">
         <span className={doctor.is_available ? "text-sm font-medium text-green-700" : "text-sm text-muted"}>
-          {doctor.is_available ? "● Taking bookings" : "Not available now"}
+          {doctor.is_available ? "Taking bookings" : "Not available now"}
         </span>
         {price != null && <span className="font-semibold">from {formatBirr(price)}</span>}
       </div>

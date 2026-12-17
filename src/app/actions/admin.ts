@@ -42,3 +42,29 @@ export async function savePaymentMethod(_: ActionState, formData: FormData): Pro
   revalidatePath("/admin/payment-methods");
   return { ok: id ? "Updated" : "Added" };
 }
+
+const SOCIAL_IDS = ["facebook", "instagram", "tiktok", "telegram", "youtube", "x", "whatsapp"] as const;
+const socialUrl = z.string().trim().max(300).refine((v) => v === "" || /^https:\/\/\S+\.\S+$/i.test(v), "Links must start with https://");
+
+/** Saves every social link at once. An empty box removes that icon from the site. */
+export async function saveSocialLinks(_: ActionState, formData: FormData): Promise<ActionState> {
+  const upserts: { platform: string; url: string; sort_order: number }[] = [];
+  const removes: string[] = [];
+  for (const [i, id] of SOCIAL_IDS.entries()) {
+    const parsed = socialUrl.safeParse(formData.get(id) ?? "");
+    if (!parsed.success) return { error: `${id}: ${parsed.error.issues[0].message}` };
+    if (parsed.data) upserts.push({ platform: id, url: parsed.data, sort_order: i });
+    else removes.push(id);
+  }
+  const supabase = await createClient();
+  if (upserts.length) {
+    const { error } = await supabase.from("social_links").upsert(upserts.map((u) => ({ ...u, updated_at: new Date().toISOString() })));
+    if (error) return { error: friendlyError(error.message) };
+  }
+  if (removes.length) {
+    const { error } = await supabase.from("social_links").delete().in("platform", removes);
+    if (error) return { error: friendlyError(error.message) };
+  }
+  revalidatePath("/", "layout");
+  return { ok: "Saved. The icons now show at the bottom of every page." };
+}

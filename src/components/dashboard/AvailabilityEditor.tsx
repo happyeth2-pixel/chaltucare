@@ -33,7 +33,7 @@ export function AvailabilityEditor({ initial }: { initial: Availability[] }) {
                   <input type="time" value={r.start_time} onChange={(e) => update(i, { start_time: e.target.value })} className="input w-32" aria-label={`${WEEKDAYS[day]} start`} />
                   <span>–</span>
                   <input type="time" value={r.end_time} onChange={(e) => update(i, { end_time: e.target.value })} className="input w-32" aria-label={`${WEEKDAYS[day]} end`} />
-                  <button type="button" onClick={() => setRows((rs) => rs.filter((_, j) => j !== i))} className="rounded-lg px-2 py-1 text-red-700 hover:bg-red-50" aria-label="Remove">✕</button>
+                  <button type="button" onClick={() => setRows((rs) => rs.filter((_, j) => j !== i))} className="rounded-lg px-2 py-1 text-red-700 hover:bg-red-50" aria-label="Remove">Remove</button>
                 </div>
               ))}
             </div>
