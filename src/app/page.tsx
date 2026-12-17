@@ -6,9 +6,9 @@ import {
 } from "lucide-react";
 import mark from "../../public/brand/mark.png";
 import heroImg from "../../public/images/woman-call.jpg";
-import manPhone from "../../public/images/man-phone.jpg";
-import portraitWoman from "../../public/images/portrait-woman.jpg";
-import portraitMan from "../../public/images/portrait-man.jpg";
+import pregnant from "../../public/images/pregnant.jpg";
+import motherNewborn from "../../public/images/mother-newborn.jpg";
+import motherBaby from "../../public/images/mother-baby.jpg";
 import stethoscope from "../../public/images/stethoscope.jpg";
 import addis from "../../public/images/addis.jpg";
 import { listApprovedDoctors } from "@/lib/data/doctors";
@@ -131,13 +131,13 @@ export default async function Home() {
         <section className="container-page pt-24 pl-16 sm:pt-32 sm:pl-24" data-vine-node>
           <Reveal>
             <h2 className="font-display text-4xl leading-tight font-semibold sm:text-6xl">Care for <span className="text-coral-600 italic">everyone.</span></h2>
-            <p className="mt-3 max-w-2xl text-lg text-muted sm:text-xl">Mothers, fathers, couples, students — from Addis to the smallest town. If you have a phone, you can see a doctor.</p>
+            <p className="mt-3 max-w-2xl text-lg text-muted sm:text-xl">Mothers-to-be, new mothers, couples and families — from Addis to the smallest town. If you have a phone, you can see a doctor.</p>
           </Reveal>
           <div className="mt-10 grid grid-cols-3 gap-2.5 sm:gap-5">
             {[
-              { img: portraitWoman, speed: 0.05, cls: "" },
-              { img: manPhone, speed: -0.06, cls: "mt-10 sm:mt-20" },
-              { img: portraitMan, speed: 0.08, cls: "" },
+              { img: pregnant, speed: 0.05, cls: "" },
+              { img: motherNewborn, speed: -0.06, cls: "mt-10 sm:mt-20" },
+              { img: motherBaby, speed: 0.08, cls: "" },
             ].map((p, i) => (
               <Reveal key={i} variant="curtain" delay={i * 140} className={`relative aspect-[3/4.6] rounded-[1.25rem] sm:rounded-[1.75rem] ${p.cls}`}>
                 <Parallax speed={p.speed} className="absolute inset-x-0 -inset-y-[10%]">
