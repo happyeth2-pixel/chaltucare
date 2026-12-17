@@ -2,7 +2,7 @@
 
 import { useEffect } from "react";
 
-const MIN_MS = 2100, MAX_MS = 2800;
+const MIN_MS = 1500, MAX_MS = 2000;
 
 export function LoaderController() {
   useEffect(() => {
