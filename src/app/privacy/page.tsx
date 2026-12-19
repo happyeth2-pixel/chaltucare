@@ -1,13 +1,15 @@
 import type { Metadata } from "next";
 import { pageMeta } from "@/lib/site";
+import { EnglishOnlyNote } from "@/components/ui/EnglishOnlyNote";
 
 export const metadata: Metadata = pageMeta({ title: "Privacy policy", description: "How ChaltuCare protects your messages, calls, payment receipts and personal details.", path: "/privacy" });
 
 // TEMPLATE — have this reviewed by a qualified lawyer before launch.
 export default function PrivacyPage() {
   return (
-    <article className="container-page max-w-3xl space-y-4 py-10 leading-relaxed">
+    <article lang="en" className="container-page max-w-3xl space-y-4 py-10 leading-relaxed">
       <h1 className="text-3xl font-bold">Privacy policy</h1>
+      <EnglishOnlyNote />
       <p className="alert-info">Draft template. It must be reviewed against Ethiopian law (including the Personal Data Protection Proclamation No. 1321/2024) before launch.</p>
       <h2 className="text-xl font-semibold">What we collect</h2>
       <p>Your name, age, phone number and email; the consultations you book; messages, photos and files you share with your doctor; payment receipts you upload; and notes your doctor writes.</p>

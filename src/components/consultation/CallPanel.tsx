@@ -16,29 +16,30 @@ const ROOM_OPTIONS: RoomOptions = {
 };
 import "@livekit/components-styles";
 import { Phone, Video } from "lucide-react";
+import { useI18n } from "@/components/i18n/I18nProvider";
+import { fmt } from "@/lib/i18n/config";
+import type { Dict } from "@/lib/i18n/dict/en";
 
 interface Joined { token: string; url: string; audioOnly: boolean }
 
-function deviceMessage(failure: MediaDeviceFailure | undefined, kind: MediaDeviceKind | undefined): string {
-  const what = kind === "audioinput" ? "microphone" : kind === "videoinput" ? "camera" : "camera or microphone";
+function deviceMessage(t: Dict, failure: MediaDeviceFailure | undefined, kind: MediaDeviceKind | undefined): string {
+  const c = t.call;
+  const what = kind === "audioinput" ? c.mic : kind === "videoinput" ? c.cam : c.camOrMic;
   switch (failure) {
-    case MediaDeviceFailure.PermissionDenied:
-      return `Your ${what} is blocked. Click the camera icon in the address bar, choose “Allow”, then leave and join the call again.`;
-    case MediaDeviceFailure.NotFound:
-      return `No ${what} was found on this device. Check that it is connected.`;
-    case MediaDeviceFailure.DeviceInUse:
-      return `Your ${what} is being used by another app (Zoom, Teams, Camera app or another tab). Close it, then leave and join again.`;
-    default:
-      return `Your ${what} could not start. Close other apps using it, or try another one from the arrow next to the button.`;
+    case MediaDeviceFailure.PermissionDenied: return fmt(c.blocked, { what });
+    case MediaDeviceFailure.NotFound: return fmt(c.notFound, { what });
+    case MediaDeviceFailure.DeviceInUse: return fmt(c.inUse, { what });
+    default: return fmt(c.other, { what });
   }
 }
 
 /** Shown inside the room: "Calling…" until the other person is actually here. */
 function CallStatus({ peerName }: { peerName: string }) {
   const others = useRemoteParticipants();
+  const { t } = useI18n();
   return (
     <p className="mb-2 text-sm text-muted">
-      {others.length > 0 ? `You are connected with ${peerName}.` : `Calling ${peerName}… they will join when they answer.`}
+      {others.length > 0 ? fmt(t.call.connected, { name: peerName }) : fmt(t.call.calling, { name: peerName })}
     </p>
   );
 }
@@ -58,6 +59,9 @@ export function CallPanel({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const autoJoined = useRef(false);
+  const { t, tm } = useI18n();
+  const c = t.call;
+  const failed = c.failed;
 
   const join = useCallback(async () => {
     setBusy(true); setError("");
@@ -66,15 +70,15 @@ export function CallPanel({
         method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ appointmentId }),
       });
       const data = await res.json();
-      if (!res.ok) throw new Error(data.error ?? "Could not start the call");
+      if (!res.ok) throw new Error(data.error ?? failed);
       setActiveCall(appointmentId);
       setJoined(data);
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Could not start the call");
+      setError(e instanceof Error ? e.message : failed);
     } finally {
       setBusy(false);
     }
-  }, [appointmentId]);
+  }, [appointmentId, failed]);
 
   // Answering from the ringing screen opens this page with ?answer=1.
   useEffect(() => {
@@ -95,18 +99,16 @@ export function CallPanel({
         audio video={!audioOnly}
         onDisconnected={() => { setActiveCall(null); setJoined(null); }}
         onError={(e) => setError(e.message)}
-        onMediaDeviceFailure={(failure, kind) => setError(deviceMessage(failure, kind))}
+        onMediaDeviceFailure={(failure, kind) => setError(deviceMessage(t, failure, kind))}
         className="space-y-2"
       >
         <CallStatus peerName={peerName} />
-        {error && <p role="alert" className="alert-error">{error}</p>}
+        {error && <p role="alert" className="alert-error">{tm(error)}</p>}
         <div data-lk-theme="default" className="overflow-hidden rounded-2xl" style={{ height: audioOnly ? 320 : "70vh", minHeight: 320 }}>
           {audioOnly ? <AudioConference /> : <VideoConference />}
         </div>
         {!audioOnly && (
-          <p className="text-xs text-muted">
-            Camera black? Close other apps that use the camera, open the camera cover or switch, or pick another camera with the arrow next to “Camera”.
-          </p>
+          <p className="text-xs text-muted">{c.blackTip}</p>
         )}
       </LiveKitRoom>
     );
@@ -118,14 +120,12 @@ export function CallPanel({
         <span className="absolute inset-0 rounded-full bg-sage-400" style={{ animation: "pulse-ring 2s ease-out infinite" }} />
         <span className="relative">{audioOnly ? <Phone size={28} /> : <Video size={28} />}</span>
       </span>
-      <p className="mt-3 text-lg font-extrabold">{audioOnly ? "Voice call" : "Video call"} with {peerName}</p>
-      <p className="mt-1 text-sm text-muted">
-        Their phone will ring. Allow microphone{audioOnly ? "" : " and camera"} access when asked.
-      </p>
+      <p className="mt-3 text-lg font-extrabold">{fmt(c.with, { type: audioOnly ? c.voice : c.video, name: peerName })}</p>
+      <p className="mt-1 text-sm text-muted">{audioOnly ? c.willRing : c.willRingVideo}</p>
       <button onClick={join} disabled={busy} className="btn btn-lg mt-5 w-full bg-sage-600 text-white hover:bg-sage-700 sm:w-auto">
-        {busy ? "Connecting…" : `Call ${peerName}`}
+        {busy ? c.connecting : fmt(c.callBtn, { name: peerName })}
       </button>
-      {error && <p role="alert" className="alert-error mt-3">{error}</p>}
+      {error && <p role="alert" className="alert-error mt-3">{tm(error)}</p>}
     </div>
   );
 }

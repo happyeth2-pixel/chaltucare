@@ -5,6 +5,8 @@ import { useRouter } from "next/navigation";
 import { createClient, subscribeAsUser } from "@/lib/supabase/client";
 import { getActiveCall } from "@/components/consultation/CallPanel";
 import { Phone, PhoneOff, Video } from "lucide-react";
+import { useI18n } from "@/components/i18n/I18nProvider";
+import { fmt } from "@/lib/i18n/config";
 
 interface Ringing { appointmentId: string; from: string; video: boolean }
 
@@ -39,6 +41,9 @@ function startRingtone(): () => void {
  */
 export function IncomingCall({ userId }: { userId: string }) {
   const router = useRouter();
+  const { t } = useI18n();
+  const drLabel = t.common.dr;
+  const fallback = t.call.yourConsultation;
   const [ringing, setRinging] = useState<Ringing | null>(null);
   const stopSound = useRef<() => void>(() => {});
 
@@ -57,11 +62,11 @@ export function IncomingCall({ userId }: { userId: string }) {
         const isDoctor = row.started_by === appt.doctor_id;
         setRinging({
           appointmentId: row.appointment_id!,
-          from: `${isDoctor ? "Dr. " : ""}${caller?.full_name ?? ""}`.trim() || "Your consultation",
+          from: (caller?.full_name ? (isDoctor ? fmt(drLabel, { name: caller.full_name }) : caller.full_name) : "") || fallback,
           video: appt.consult_type === "video",
         });
       }));
-  }, [userId]);
+  }, [userId, drLabel, fallback]);
 
   useEffect(() => {
     if (!ringing) return;
@@ -81,12 +86,12 @@ export function IncomingCall({ userId }: { userId: string }) {
           <span className="absolute inset-0 rounded-full bg-sage-400" style={{ animation: "pulse-ring 1.4s ease-out infinite" }} />
           <span className="relative">{ringing.video ? <Video size={40} /> : <Phone size={40} />}</span>
         </div>
-        <p className="mt-4 text-sm font-medium text-muted">Incoming {ringing.video ? "video" : "voice"} call</p>
+        <p className="mt-4 text-sm font-medium text-muted">{ringing.video ? t.call.incomingVideo : t.call.incomingVoice}</p>
         <h2 id="incoming-title" className="mt-1 text-2xl font-bold">{ringing.from}</h2>
         <div className="mt-8 grid grid-cols-2 gap-3">
-          <button onClick={() => setRinging(null)} className="btn-danger btn-lg"><PhoneOff size={20} /> Decline</button>
+          <button onClick={() => setRinging(null)} className="btn-danger btn-lg"><PhoneOff size={20} /> {t.call.decline}</button>
           <button autoFocus onClick={() => { const id = ringing.appointmentId; setRinging(null); router.push(`/appointments/${id}?answer=1`); }}
-            className="btn btn-lg bg-sage-600 text-white hover:bg-sage-700"><Phone size={20} /> Answer</button>
+            className="btn btn-lg bg-sage-600 text-white hover:bg-sage-700"><Phone size={20} /> {t.call.answer}</button>
         </div>
       </div>
     </div>

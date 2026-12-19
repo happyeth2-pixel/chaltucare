@@ -8,7 +8,10 @@ import { DashHero, greeting, todayLabel } from "@/components/dashboard/DashHero"
 import { StatTile } from "@/components/dashboard/StatTile";
 import { requireSession } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
-import { CONSULT_LABEL, formatDateTime, isHoldExpired } from "@/lib/format";
+import { formatDateTime, isHoldExpired } from "@/lib/format";
+import { getI18n } from "@/lib/i18n/server";
+import { fmt } from "@/lib/i18n/config";
+import type { Dict } from "@/lib/i18n/dict/en";
 import { AppointmentList, type AppointmentRow } from "@/components/dashboard/AppointmentList";
 import { StatusSteps } from "@/components/ui/StatusSteps";
 import { ConsultIcon } from "@/components/ui/ConsultIcon";
@@ -17,29 +20,30 @@ import { Reveal } from "@/components/motion/Reveal";
 export const metadata: Metadata = { title: "Home" };
 
 /** The one thing the patient should do next, as a single big button. */
-function NextAction({ a }: { a: AppointmentRow }) {
+function NextAction({ a, t }: { a: AppointmentRow; t: Dict }) {
   const href = `/appointments/${a.id}`;
   if (a.status === "awaiting_payment") {
-    return <Link href={href} className="btn-primary btn-lg w-full"><Wallet size={20} /> Pay now</Link>;
+    return <Link href={href} className="btn-primary btn-lg w-full"><Wallet size={20} /> {t.patient.payNow}</Link>;
   }
   if (a.status === "payment_review") {
     return (
       <div className="flex items-center gap-3 rounded-2xl bg-plum-50 p-4 text-plum-800">
         <Hourglass size={22} className="shrink-0" />
-        <p className="text-[15px] font-semibold">We are checking your payment. You&apos;ll get a message when it&apos;s done.</p>
+        <p className="text-[15px] font-semibold">{t.patient.checking}</p>
       </div>
     );
   }
   const Icon = a.consult_type === "video" ? Video : a.consult_type === "audio" ? Phone : MessageCircle;
   return (
     <Link href={href} className="btn btn-lg w-full bg-sage-600 text-white hover:bg-sage-700">
-      <Icon size={20} /> {a.consult_type === "chat" ? "Open chat" : "Open — chat or call"}
+      <Icon size={20} /> {a.consult_type === "chat" ? t.patient.openChat : t.patient.openCall}
     </Link>
   );
 }
 
 export default async function PatientDashboard() {
-  const session = await requireSession();
+  const [session, { t, locale }] = await Promise.all([requireSession(), getI18n()]);
+  const p = t.patient;
   const supabase = await createClient();
   const { data } = await supabase.from("appointments")
     .select("*, doctor:profiles!appointments_doctor_id_fkey(full_name)")
@@ -57,13 +61,13 @@ export default async function PatientDashboard() {
 
   return (
     <div className="container-page max-w-3xl space-y-6 py-6">
-      <DashHero image={heroImg} position="35% center" eyebrow={todayLabel()} title={`${greeting()}, ${firstName}`}
-        subtitle={next ? "Your next visit is below." : "Need advice? A doctor is one tap away."}>
-        <Link href="/doctors" className="btn-primary btn-lg">{next ? "Book another visit" : "Talk to a doctor"} <ArrowRight size={20} /></Link>
+      <DashHero image={heroImg} position="35% center" eyebrow={todayLabel(locale)} title={`${greeting(t)}, ${firstName}`}
+        subtitle={next ? p.nextBelow : p.needAdvice}>
+        <Link href="/doctors" className="btn-primary btn-lg">{next ? p.bookAnother : p.talk} <ArrowRight size={20} /></Link>
       </DashHero>
 
       {session.doctor?.status === "pending" && (
-        <p className="alert-info">Your doctor application is being reviewed. We&apos;ll let you know.</p>
+        <p className="alert-info">{p.applicationPending}</p>
       )}
 
       {next ? (
@@ -75,24 +79,24 @@ export default async function PatientDashboard() {
               {next.status === "confirmed" && <span className="absolute inset-0 rounded-2xl ring-2 ring-coral-300" style={{ animation: "pulse-ring 2s ease-out infinite" }} />}
             </span>
             <div className="min-w-0">
-              <p className="text-sm font-bold tracking-[0.12em] text-coral-600 uppercase">Your next visit</p>
-              <p className="truncate text-xl font-extrabold">Dr. {next.doctor?.full_name}</p>
-              <p className="text-[15px] text-muted">{CONSULT_LABEL[next.consult_type]} · {formatDateTime(next.scheduled_at)}</p>
+              <p className="text-sm font-bold tracking-[0.12em] text-coral-600 uppercase">{p.nextVisit}</p>
+              <p className="truncate text-xl font-extrabold">{fmt(t.common.dr, { name: next.doctor?.full_name ?? "" })}</p>
+              <p className="text-[15px] text-muted">{t.consult[next.consult_type]} · {formatDateTime(next.scheduled_at, locale)}</p>
             </div>
           </div>
           <StatusSteps status={next.status} />
-          <NextAction a={next} />
+          <NextAction a={next} t={t} />
         </Reveal>
       ) : null}
 
       <div className="grid grid-cols-2 gap-3 sm:gap-4">
-        <StatTile icon={CalendarClock} label="Coming up" value={active.length} tone="coral" delay={60} />
-        <StatTile icon={CheckCircle2} label="Visits done" value={done} tone="sage" delay={130} />
+        <StatTile icon={CalendarClock} label={p.comingUp} value={active.length} tone="coral" delay={60} />
+        <StatTile icon={CheckCircle2} label={p.visitsDone} value={done} tone="sage" delay={130} />
       </div>
 
       {active.length > 1 && (
         <section>
-          <h2 className="mb-3 font-display text-2xl font-semibold">Also coming up</h2>
+          <h2 className="mb-3 font-display text-2xl font-semibold">{p.alsoComing}</h2>
           <AppointmentList items={active.slice(1)} show="doctor" empty="" />
         </section>
       )}
@@ -102,15 +106,15 @@ export default async function PatientDashboard() {
         <div className="relative flex items-start gap-4 p-6 text-white">
           <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-white/15 text-coral-200"><Lightbulb size={22} /></span>
           <div>
-            <p className="text-lg font-extrabold">Before your visit</p>
-            <p className="mt-1 text-white/85">Write your questions down, and keep any test results or medicine boxes close. Find a quiet place with good network.</p>
+            <p className="text-lg font-extrabold">{p.beforeTitle}</p>
+            <p className="mt-1 text-white/85">{p.beforeText}</p>
           </div>
         </div>
       </Reveal>
 
       <section>
-        <h2 className="mb-3 font-display text-2xl font-semibold">Past visits</h2>
-        <AppointmentList items={past} show="doctor" empty="Nothing here yet" emptyHint="Your finished visits will show here." />
+        <h2 className="mb-3 font-display text-2xl font-semibold">{p.past}</h2>
+        <AppointmentList items={past} show="doctor" empty={p.nothing} emptyHint={p.nothingHint} />
       </section>
     </div>
   );

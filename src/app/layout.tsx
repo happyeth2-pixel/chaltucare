@@ -1,14 +1,19 @@
 import type { Metadata, Viewport } from "next";
-import { Fraunces, Nunito } from "next/font/google";
+import { Fraunces, Noto_Sans_Ethiopic, Noto_Serif_Ethiopic, Nunito } from "next/font/google";
 import { SiteHeader } from "@/components/layout/SiteHeader";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { Loader, loaderScript } from "@/components/layout/Loader";
 import { getSession } from "@/lib/auth";
+import { getI18n, getUsdRate } from "@/lib/i18n/server";
+import { I18nProvider } from "@/components/i18n/I18nProvider";
 import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/lib/site";
 import "./globals.css";
 
 const nunito = Nunito({ variable: "--font-nunito", subsets: ["latin"], weight: ["400", "600", "700", "800"] });
 const fraunces = Fraunces({ variable: "--font-fraunces", subsets: ["latin"], style: ["normal", "italic"], axes: ["opsz", "SOFT"] });
+// Amharic script. Only downloaded when Ethiopic letters are on screen (unicode-range), so English pages stay light.
+const ethiopic = Noto_Sans_Ethiopic({ variable: "--font-ethiopic", subsets: ["ethiopic"], preload: false });
+const ethiopicSerif = Noto_Serif_Ethiopic({ variable: "--font-ethiopic-serif", subsets: ["ethiopic"], preload: false });
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -38,18 +43,20 @@ export const metadata: Metadata = {
 export const viewport: Viewport = { themeColor: "#f8f7f3", width: "device-width", initialScale: 1, viewportFit: "cover" };
 
 export default async function RootLayout({ children }: LayoutProps<"/">) {
-  const session = await getSession();
+  const [session, { locale, t }, usdRate] = await Promise.all([getSession(), getI18n(), getUsdRate()]);
   return (
-    <html lang="en" className={`${nunito.variable} ${fraunces.variable} h-full`} suppressHydrationWarning>
+    <html lang={locale} className={`${nunito.variable} ${fraunces.variable} ${ethiopic.variable} ${ethiopicSerif.variable} h-full`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: loaderScript }} />
         <link rel="preload" as="image" href="/brand/mark-512.webp" type="image/webp" />
       </head>
       <body className="flex min-h-full flex-col">
-        <Loader />
-        <SiteHeader />
-        <main className={`flex-1 ${session ? "has-tabbar" : ""}`}>{children}</main>
-        <SiteFooter />
+        <I18nProvider locale={locale} t={t} usdRate={usdRate}>
+          <Loader tagline={t.loader.tagline} label={t.loader.label} />
+          <SiteHeader />
+          <main className={`flex-1 ${session ? "has-tabbar" : ""}`}>{children}</main>
+          <SiteFooter />
+        </I18nProvider>
       </body>
     </html>
   );

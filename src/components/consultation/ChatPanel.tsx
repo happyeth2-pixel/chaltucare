@@ -5,6 +5,7 @@ import { createClient, subscribeAsUser } from "@/lib/supabase/client";
 import { formatTime } from "@/lib/format";
 import type { Message } from "@/lib/types";
 import { FileText, Paperclip, SendHorizontal } from "lucide-react";
+import { useI18n } from "@/components/i18n/I18nProvider";
 
 const MAX_FILE = 10 * 1024 * 1024;
 
@@ -18,6 +19,8 @@ export function ChatPanel({
   canSend: boolean;
 }) {
   const supabase = useMemo(() => createClient(), []);
+  const { t } = useI18n();
+  const c = t.chat;
   const [messages, setMessages] = useState<Message[]>(initialMessages);
   const [text, setText] = useState("");
   const [sending, setSending] = useState(false);
@@ -56,7 +59,7 @@ export function ChatPanel({
     const { data, error } = await supabase.from("messages")
       .insert({ appointment_id: appointmentId, sender_id: userId, body, attachment_path: attachmentPath })
       .select().single<Message>();
-    if (error) { setError("Message not sent. Please try again."); return false; }
+    if (error) { setError(c.notSent); return false; }
     setMessages((prev) => (prev.some((p) => p.id === data.id) ? prev : [...prev, data]));
     return true;
   }
@@ -74,13 +77,13 @@ export function ChatPanel({
     const file = e.target.files?.[0];
     e.target.value = "";
     if (!file) return;
-    if (file.size > MAX_FILE) { setError("File is too large (max 10 MB)."); return; }
-    if (!/^(image\/(jpeg|png|webp)|application\/pdf)$/.test(file.type)) { setError("Send a photo (JPG, PNG) or a PDF."); return; }
+    if (file.size > MAX_FILE) { setError(c.tooBig); return; }
+    if (!/^(image\/(jpeg|png|webp)|application\/pdf)$/.test(file.type)) { setError(c.badType); return; }
     setSending(true); setError("");
     const ext = file.name.split(".").pop()?.toLowerCase() || "bin";
     const path = `${appointmentId}/${crypto.randomUUID()}.${ext}`;
     const { error } = await supabase.storage.from("attachments").upload(path, file, { contentType: file.type });
-    if (error) setError("Upload failed. Please try again.");
+    if (error) setError(c.uploadFailed);
     else await send("", path);
     setSending(false);
   }
@@ -89,7 +92,7 @@ export function ChatPanel({
     <div className="flex h-[62vh] min-h-[420px] flex-col overflow-hidden rounded-3xl border border-line bg-paper">
       <div ref={scroller} className="flex-1 space-y-3 overflow-y-auto overscroll-contain p-4" aria-live="polite">
         {messages.length === 0 && (
-          <p className="py-10 text-center text-muted">{canSend ? "Say hello. Your messages are private." : "No messages."}</p>
+          <p className="py-10 text-center text-muted">{canSend ? c.empty : c.none}</p>
         )}
         {messages.map((m) => {
           const mine = m.sender_id === userId;
@@ -100,14 +103,14 @@ export function ChatPanel({
               <div className={`max-w-[85%] rounded-3xl px-4 py-2.5 text-[16px] ${mine ? "rounded-tr-md bg-plum-700 text-white" : "rounded-tl-md bg-coral-50"}`}>
                 {m.attachment_path && (
                   url ? (isPdf
-                    ? <a href={url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 underline"><FileText size={16} /> Open PDF</a>
+                    ? <a href={url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 underline"><FileText size={16} /> {c.openPdf}</a>
                     // eslint-disable-next-line @next/next/no-img-element
-                    : <a href={url} target="_blank" rel="noreferrer"><img src={url} alt="Shared photo" className="max-h-64 rounded-lg" /></a>)
-                    : <span className="opacity-70">Loading attachment…</span>
+                    : <a href={url} target="_blank" rel="noreferrer"><img src={url} alt={c.photo} className="max-h-64 rounded-lg" /></a>)
+                    : <span className="opacity-70">{c.loading}</span>
                 )}
                 {m.body && <p className="whitespace-pre-wrap break-words">{m.body}</p>}
               </div>
-              <span className="mt-0.5 px-1 text-xs text-muted">{mine ? "You" : names[m.sender_id] ?? ""} · {formatTime(m.created_at)}</span>
+              <span className="mt-0.5 px-1 text-xs text-muted">{mine ? c.you : names[m.sender_id] ?? ""} · {formatTime(m.created_at)}</span>
             </div>
           );
         })}
@@ -116,14 +119,14 @@ export function ChatPanel({
         <form onSubmit={onSubmit} className="flex items-end gap-2 border-t border-line p-3">
           <input ref={fileInput} type="file" accept="image/jpeg,image/png,image/webp,application/pdf" onChange={onFile} className="hidden" />
           <button type="button" onClick={() => fileInput.current?.click()} disabled={sending}
-            className="btn-secondary h-12 w-12 shrink-0 px-0!" aria-label="Attach a photo or PDF"><Paperclip size={20} /></button>
+            className="btn-secondary h-12 w-12 shrink-0 px-0!" aria-label={c.attach}><Paperclip size={20} /></button>
           <textarea value={text} onChange={(e) => setText(e.target.value)} rows={1} maxLength={4000}
             onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); onSubmit(e); } }}
-            placeholder="Type a message…" aria-label="Message" className="input max-h-32 min-h-11 resize-none" />
-          <button disabled={sending || !text.trim()} className="btn-primary h-12 w-12 shrink-0 px-0!" aria-label="Send"><SendHorizontal size={20} /></button>
+            placeholder={c.placeholder} aria-label={c.message} className="input max-h-32 min-h-11 resize-none" />
+          <button disabled={sending || !text.trim()} className="btn-primary h-12 w-12 shrink-0 px-0!" aria-label={c.send}><SendHorizontal size={20} /></button>
         </form>
       ) : (
-        <p className="border-t border-line bg-canvas p-3 text-center text-sm text-muted">This conversation is closed.</p>
+        <p className="border-t border-line bg-canvas p-3 text-center text-sm text-muted">{c.closed}</p>
       )}
       {error && <p role="alert" className="border-t border-red-200 bg-red-50 px-4 py-2 text-sm text-red-800">{error}</p>}
     </div>

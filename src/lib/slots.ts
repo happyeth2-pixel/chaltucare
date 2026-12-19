@@ -1,4 +1,5 @@
 import type { Availability } from "./types";
+import { INTL_LOCALE, type Locale } from "./i18n/config";
 
 // Addis Ababa is UTC+3 all year (no daylight saving), so local ↔ UTC is a fixed offset.
 const ADDIS_OFFSET_MS = 3 * 60 * 60 * 1000;
@@ -16,7 +17,7 @@ function minutes(t: string) {
  * The database re-checks every booking; this only drives the picker.
  */
 export function buildSlots(
-  windows: Availability[], slotMinutes: number, taken: string[], days = 14, now = new Date(),
+  windows: Availability[], slotMinutes: number, taken: string[], days = 14, now = new Date(), locale: Locale = "en",
 ): SlotDay[] {
   const takenSet = new Set(taken.map((t) => new Date(t).getTime()));
   const earliest = now.getTime() + 15 * 60 * 1000;
@@ -39,7 +40,7 @@ export function buildSlots(
     if (slots.length) {
       result.push({
         key: day.toISOString().slice(0, 10),
-        label: new Intl.DateTimeFormat("en-GB", { timeZone: "UTC", weekday: "short", day: "numeric", month: "short" }).format(day),
+        label: new Intl.DateTimeFormat(INTL_LOCALE[locale], { timeZone: "UTC", weekday: "short", day: "numeric", month: "short" }).format(day),
         slots,
       });
     }

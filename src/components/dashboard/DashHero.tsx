@@ -1,5 +1,7 @@
 import Image, { type StaticImageData } from "next/image";
 import { Flower, Petal } from "@/components/brand/Logo";
+import { INTL_LOCALE, type Locale } from "@/lib/i18n/config";
+import type { Dict } from "@/lib/i18n/dict/en";
 
 /** Photo banner at the top of every dashboard: greeting, date and the main buttons. */
 export function DashHero({ image, eyebrow, title, subtitle, children, position = "center" }: {
@@ -33,11 +35,11 @@ export function DashHero({ image, eyebrow, title, subtitle, children, position =
 }
 
 /** "Good morning" etc. in Addis Ababa time. */
-export function greeting() {
+export function greeting(t: Dict) {
   const h = Number(new Intl.DateTimeFormat("en-GB", { hour: "numeric", hourCycle: "h23", timeZone: "Africa/Addis_Ababa" }).format(new Date()));
-  return h < 12 ? "Good morning" : h < 17 ? "Good afternoon" : "Good evening";
+  return h < 12 ? t.greeting.morning : h < 17 ? t.greeting.afternoon : t.greeting.evening;
 }
 
-export function todayLabel() {
-  return new Intl.DateTimeFormat("en-GB", { weekday: "long", day: "numeric", month: "long", timeZone: "Africa/Addis_Ababa" }).format(new Date());
+export function todayLabel(locale: Locale) {
+  return new Intl.DateTimeFormat(INTL_LOCALE[locale], { weekday: "long", day: "numeric", month: "long", timeZone: "Africa/Addis_Ababa" }).format(new Date());
 }

@@ -30,6 +30,7 @@ export interface Doctor {
   slot_minutes: number;
   is_available: boolean;
   can_verify_payments: boolean;
+  has_admin_access?: boolean; // full admin rights, granted by an admin
   created_at: string;
 }
 
@@ -53,6 +54,8 @@ export interface PaymentMethod {
   instructions: string;
   is_active: boolean;
   sort_order: number;
+  logo_path?: string | null;
+  currency?: "ETB" | "USD";
 }
 
 export interface Appointment {

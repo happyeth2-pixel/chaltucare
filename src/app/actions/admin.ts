@@ -11,8 +11,11 @@ export async function setDoctor(_: ActionState, formData: FormData): Promise<Act
   const status = String(formData.get("status") ?? "");
   if (!["pending", "approved", "suspended"].includes(status)) return { error: "Invalid status" };
   const canVerify = formData.get("can_verify") === "on";
+  const adminAccess = formData.get("admin_access") === "on";
   const supabase = await createClient();
-  const { error } = await supabase.rpc("admin_set_doctor", { p_doctor: doctorId, p_status: status, p_can_verify: canVerify });
+  const { error } = await supabase.rpc("admin_set_doctor", {
+    p_doctor: doctorId, p_status: status, p_can_verify: canVerify, p_admin_access: adminAccess,
+  });
   if (error) return { error: friendlyError(error.message) };
   revalidatePath("/admin/doctors");
   return { ok: "Saved" };
@@ -26,6 +29,9 @@ const methodSchema = z.object({
   instructions: z.string().trim().max(1000).default(""),
   sort_order: z.coerce.number().int().min(0).max(100).default(0),
   is_active: z.preprocess((v) => v === "on", z.boolean()),
+  currency: z.enum(["ETB", "USD"]).default("ETB"),
+  // Uploaded by the admin's browser into public-assets/payment-logos/; empty = no logo.
+  logo_path: z.string().trim().max(200).regex(/^(payment-logos\/[A-Za-z0-9._-]+)?$/).transform((v) => v || null).prefault(""),
 });
 
 export async function savePaymentMethod(_: ActionState, formData: FormData): Promise<ActionState> {
@@ -40,6 +46,7 @@ export async function savePaymentMethod(_: ActionState, formData: FormData): Pro
     : await supabase.from("payment_methods").insert(values);
   if (error) return { error: friendlyError(error.message) };
   revalidatePath("/admin/payment-methods");
+  revalidatePath("/appointments/[id]", "page");
   return { ok: id ? "Updated" : "Added" };
 }
 
@@ -67,4 +74,22 @@ export async function saveSocialLinks(_: ActionState, formData: FormData): Promi
   }
   revalidatePath("/", "layout");
   return { ok: "Saved. The icons now show at the bottom of every page." };
+}
+
+const rateSchema = z.coerce.number({ message: "Enter a rate above 0, e.g. 200" })
+  .gt(0, "Enter a rate above 0, e.g. 200").lt(100000, "Enter a rate above 0, e.g. 200");
+
+/** Birr per US dollar, used to show dollar prices everywhere. Admins (and doctors with admin access) only — RLS checks. */
+export async function saveUsdRate(_: ActionState, formData: FormData): Promise<ActionState> {
+  const parsed = rateSchema.safeParse(String(formData.get("usd_rate") ?? "").replace(",", "."));
+  if (!parsed.success) return { error: parsed.error.issues[0].message };
+  const supabase = await createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  const { data, error } = await supabase.from("site_settings")
+    .update({ usd_rate: Math.round(parsed.data * 100) / 100, updated_at: new Date().toISOString(), updated_by: user?.id ?? null })
+    .eq("id", true).select("id");
+  if (error) return { error: friendlyError(error.message) };
+  if (!data?.length) return { error: "You are not allowed to do that." };
+  revalidatePath("/", "layout");
+  return { ok: "Rate saved. Dollar prices are updated everywhere." };
 }

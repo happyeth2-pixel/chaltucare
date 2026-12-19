@@ -37,6 +37,21 @@ export async function requireSession(roles?: Role[]): Promise<Session> {
   return session;
 }
 
+/** Admin, or an approved doctor the admin gave full admin access. Mirrors is_admin() in the database. */
+export function isAdmin(session: Session | null) {
+  if (!session) return false;
+  if (session.profile.role === "admin") return true;
+  const d = session.doctor;
+  return session.profile.role === "doctor" && !!d && d.status === "approved" && !!d.has_admin_access;
+}
+
+/** For admin pages: signed in with admin rights, otherwise back to the dashboard. */
+export async function requireAdmin(): Promise<Session> {
+  const session = await requireSession();
+  if (!isAdmin(session)) redirect("/dashboard");
+  return session;
+}
+
 export function homeFor(role: Role) {
   return role === "admin" ? "/admin" : role === "doctor" ? "/doctor" : "/patient";
 }

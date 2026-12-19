@@ -4,11 +4,13 @@ import { useActionState } from "react";
 import { saveSocialLinks } from "@/app/actions/admin";
 import { SubmitButton } from "@/components/ui/SubmitButton";
 import { FormMessage } from "@/components/ui/FormMessage";
+import { useI18n } from "@/components/i18n/I18nProvider";
 
 type Row = { id: string; label: string; path: string; color: string; example: string; url: string };
 
 export function SocialLinksForm({ rows }: { rows: Row[] }) {
   const [state, action] = useActionState(saveSocialLinks, null);
+  const { t } = useI18n();
   return (
     <form action={action} className="space-y-4">
       {rows.map((r) => (
@@ -22,8 +24,8 @@ export function SocialLinksForm({ rows }: { rows: Row[] }) {
           </div>
         </div>
       ))}
-      <p className="hint">Leave a box empty to hide that icon.</p>
-      <SubmitButton className="btn-primary">Save links</SubmitButton>
+      <p className="hint">{t.admin.socialHint}</p>
+      <SubmitButton className="btn-primary">{t.admin.saveLinks}</SubmitButton>
       <FormMessage state={state} />
     </form>
   );

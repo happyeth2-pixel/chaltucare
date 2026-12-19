@@ -11,11 +11,11 @@ export interface Tab { href: string; label: string; icon: TabIcon; badge?: numbe
 // Hidden where the screen needs all its height (the consultation room) or there's no account yet.
 const HIDE_ON = [/^\/appointments\//, /^\/login/, /^\/register/, /^\/onboarding/, /^\/forgot-password/, /^\/reset-password/];
 
-export function MobileTabBar({ tabs }: { tabs: Tab[] }) {
+export function MobileTabBar({ tabs, label }: { tabs: Tab[]; label: string }) {
   const path = usePathname();
   if (HIDE_ON.some((r) => r.test(path))) return null;
   return (
-    <nav aria-label="Main" className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-paper md:hidden"
+    <nav aria-label={label} className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-paper md:hidden"
       style={{ paddingBottom: "env(safe-area-inset-bottom)" }}>
       <ul className="mx-auto flex max-w-md">
         {tabs.map((t) => {
@@ -24,7 +24,7 @@ export function MobileTabBar({ tabs }: { tabs: Tab[] }) {
           return (
             <li key={t.href} className="flex-1">
               <Link href={t.href} aria-current={active ? "page" : undefined}
-                className={`relative flex h-[64px] flex-col items-center justify-center gap-1 text-[12px] font-bold ${active ? "text-coral-600" : "text-muted"}`}>
+                className={`relative flex h-[64px] flex-col items-center justify-center gap-1 px-0.5 text-center text-[11.5px] leading-tight font-bold ${active ? "text-coral-600" : "text-muted"}`}>
                 <span className={`grid h-8 w-12 place-items-center rounded-full transition-colors ${active ? "bg-coral-50" : ""}`}>
                   <Icon size={22} strokeWidth={active ? 2.4 : 2} />
                 </span>

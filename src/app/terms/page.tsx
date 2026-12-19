@@ -1,13 +1,15 @@
 import type { Metadata } from "next";
 import { pageMeta } from "@/lib/site";
+import { EnglishOnlyNote } from "@/components/ui/EnglishOnlyNote";
 
 export const metadata: Metadata = pageMeta({ title: "Terms & consent", description: "Terms of use and consent for online consultations on ChaltuCare.", path: "/terms" });
 
 // TEMPLATE — have this reviewed by a qualified lawyer and medical professional before launch.
 export default function TermsPage() {
   return (
-    <article className="container-page max-w-3xl space-y-4 py-10 leading-relaxed">
+    <article lang="en" className="container-page max-w-3xl space-y-4 py-10 leading-relaxed">
       <h1 className="text-3xl font-bold">Terms of use & consent to online consultation</h1>
+      <EnglishOnlyNote />
       <p className="alert-info">Draft template. It must be reviewed by a lawyer and against Ministry of Health telemedicine guidance before launch.</p>
       <h2 className="text-xl font-semibold">Not for emergencies</h2>
       <p className="alert-error">If you have chest pain, difficulty breathing, heavy bleeding, a seizure, signs of stroke, or any emergency, call 907 or go to the nearest hospital immediately.</p>

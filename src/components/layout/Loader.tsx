@@ -14,10 +14,10 @@ const WORD: [string, string][] = [...[..."chaltu"].map((ch): [string, string] =>
  * Opening screen, rendered in the HTML so it shows instantly.
  * Shown once per visit (sessionStorage) and never longer than ~2s.
  */
-export function Loader() {
+export function Loader({ tagline, label }: { tagline: string; label: string }) {
   return (
     <>
-      <div id="loader" role="status" aria-label="Loading ChaltuCare" className="fixed inset-0 z-[100] grid place-items-center overflow-hidden bg-canvas">
+      <div id="loader" role="status" aria-label={label} className="fixed inset-0 z-[100] grid place-items-center overflow-hidden bg-canvas">
         <div className="dot-field absolute inset-0 opacity-60" />
         <div className="relative flex flex-col items-center">
           <div className="assemble relative" style={{ width: "min(68vw, 340px)", height: "min(68vw, 340px)" }}>
@@ -44,7 +44,7 @@ export function Loader() {
             ))}
           </p>
           <p className="mt-2 overflow-hidden text-xs font-bold tracking-[0.3em] text-muted uppercase">
-            <span className="loader-letter inline-block" style={{ "--d": "1250ms" } as React.CSSProperties}>Your doctor, on your phone</span>
+            <span className="loader-letter inline-block" style={{ "--d": "1250ms" } as React.CSSProperties}>{tagline}</span>
           </p>
         </div>
       </div>

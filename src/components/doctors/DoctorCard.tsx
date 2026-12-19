@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { ArrowRight, BadgeCheck, MessageCircle, Phone, Star, Video } from "lucide-react";
-import { formatBirr } from "@/lib/format";
+import { fmt } from "@/lib/i18n/config";
+import type { Dict } from "@/lib/i18n/dict/en";
+import { Money } from "@/components/ui/Money";
 import { type Rating } from "@/lib/data/doctors";
 import type { DoctorWithProfile } from "@/lib/types";
 import { Flower } from "@/components/brand/Logo";
@@ -9,12 +11,12 @@ export function initials(name: string) {
   return name.split(/\s+/).filter(Boolean).slice(0, 2).map((s) => s[0]?.toUpperCase()).join("") || "Dr";
 }
 
-export function DoctorCard({ doctor }: { doctor: DoctorWithProfile & { rating: Rating | null } }) {
+export function DoctorCard({ doctor, t }: { doctor: DoctorWithProfile & { rating: Rating | null }; t: Dict }) {
   const name = doctor.profile?.full_name ?? "";
   const modes = [
-    doctor.offers_chat && { key: "chat", label: "Chat", icon: MessageCircle, price: doctor.price_chat, tone: "bg-plum-50 text-plum-700" },
-    doctor.offers_audio && { key: "audio", label: "Voice", icon: Phone, price: doctor.price_audio, tone: "bg-sage-50 text-sage-700" },
-    doctor.offers_video && { key: "video", label: "Video", icon: Video, price: doctor.price_video, tone: "bg-coral-50 text-coral-700" },
+    doctor.offers_chat && { key: "chat", label: t.consult.chatShort, icon: MessageCircle, price: doctor.price_chat, tone: "bg-plum-50 text-plum-700" },
+    doctor.offers_audio && { key: "audio", label: t.consult.audioShort, icon: Phone, price: doctor.price_audio, tone: "bg-sage-50 text-sage-700" },
+    doctor.offers_video && { key: "video", label: t.consult.videoShort, icon: Video, price: doctor.price_video, tone: "bg-coral-50 text-coral-700" },
   ].filter((m): m is Exclude<typeof m, false> => Boolean(m));
 
   return (
@@ -27,7 +29,7 @@ export function DoctorCard({ doctor }: { doctor: DoctorWithProfile & { rating: R
         </div>
         <span className={`absolute top-3 left-4 inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold ${doctor.is_available ? "bg-white/95 text-sage-700" : "bg-white/70 text-muted"}`}>
           <span className={`h-2 w-2 rounded-full ${doctor.is_available ? "live-dot bg-sage-600" : "bg-gray-400"}`} />
-          {doctor.is_available ? "Taking bookings" : "Not available now"}
+          {doctor.is_available ? t.doctors.taking : t.doctors.notTaking}
         </span>
       </div>
 
@@ -45,10 +47,10 @@ export function DoctorCard({ doctor }: { doctor: DoctorWithProfile & { rating: R
         </div>
 
         <p className="mt-3 flex items-center gap-1.5 font-display text-2xl leading-tight font-semibold text-ink">
-          Dr. {name} <BadgeCheck size={20} className="shrink-0 text-sage-600" aria-label="Verified doctor" />
+          {fmt(t.common.dr, { name })} <BadgeCheck size={20} className="shrink-0 text-sage-600" aria-label={t.doctors.verified} />
         </p>
         <p className="text-[15px] font-semibold text-coral-700">{doctor.specialty}</p>
-        <p className="mt-1 text-sm text-muted">{doctor.years_experience}+ years of experience</p>
+        <p className="mt-1 text-sm text-muted">{fmt(t.common.yearsExp, { n: doctor.years_experience })}</p>
         {doctor.bio && <p className="mt-3 line-clamp-2 text-[15px] text-ink/80">{doctor.bio}</p>}
 
         <div className="mt-4 grid grid-cols-3 gap-2">
@@ -56,13 +58,13 @@ export function DoctorCard({ doctor }: { doctor: DoctorWithProfile & { rating: R
             <div key={key} className={`rounded-2xl px-2 py-2.5 text-center ${tone}`}>
               <Icon size={18} className="mx-auto" />
               <p className="mt-1 text-xs font-bold">{label}</p>
-              <p className="text-[13px] font-extrabold text-ink">{formatBirr(price)}</p>
+              <Money birr={price} layout="stack" className="text-[13px] font-extrabold text-ink" usdClassName="text-[13px]" />
             </div>
           ))}
         </div>
 
         <span className="btn-primary mt-5 w-full justify-center">
-          Book now <ArrowRight size={18} className="transition-transform duration-300 group-hover:translate-x-1" />
+          {t.doctors.bookNow} <ArrowRight size={18} className="transition-transform duration-300 group-hover:translate-x-1" />
         </span>
       </div>
     </Link>

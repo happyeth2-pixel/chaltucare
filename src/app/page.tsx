@@ -12,7 +12,11 @@ import motherBaby from "../../public/images/mother-baby.jpg";
 import stethoscope from "../../public/images/stethoscope.jpg";
 import addis from "../../public/images/addis.jpg";
 import { listApprovedDoctors } from "@/lib/data/doctors";
-import { formatBirr } from "@/lib/format";
+import { Money } from "@/components/ui/Money";
+import { getI18n } from "@/lib/i18n/server";
+import { fmt } from "@/lib/i18n/config";
+import { rich } from "@/lib/i18n/rich";
+import en from "@/lib/i18n/dict/en";
 import { ScrollVine } from "@/components/landing/ScrollVine";
 import { FloatingPetals } from "@/components/landing/FloatingPetals";
 import { Reveal } from "@/components/motion/Reveal";
@@ -25,42 +29,21 @@ import { getSocialLinks } from "@/lib/social";
 
 export const metadata: Metadata = pageMeta({ title: "ChaltuCare — Online Doctor & Gynecologist in Ethiopia", description: SITE_DESCRIPTION, path: "/", absoluteTitle: true });
 
-const FAQ = [
-  { q: "Who can use ChaltuCare?", a: "Anyone in Ethiopia with a phone — women, men and couples. Dr. Chaltu is a gynecologist, so most people ask about pregnancy, periods, family planning, fertility, infections and menopause." },
-  { q: "How do I pay?", a: "After you book, send the amount shown with Telebirr or a bank transfer, then upload a screenshot of the receipt. The transaction ID is optional. We check it and you get a message when it is approved." },
-  { q: "Is my conversation private?", a: "Yes. Only you and your doctor can read your messages, calls are not recorded, and your payment screenshot is only seen by our team." },
-  { q: "What do I need for a video call?", a: "A smartphone with internet. Allow the camera and microphone when your phone asks. A voice call uses less data if your network is slow." },
-  { q: "What if I miss the call?", a: "You will see a missed-call notification, and the doctor can call again. You can also write in the chat at any time once your visit is confirmed." },
-  { q: "Can I cancel?", a: "You can cancel yourself before your payment is approved. After that, message the doctor or contact support." },
-  { q: "Is ChaltuCare for emergencies?", a: "No. In an emergency call 907 or go to the nearest hospital straight away." },
-];
-
-const TOPICS = [
-  { icon: Baby, title: "Pregnancy", text: "Before, during and after pregnancy." },
-  { icon: CalendarHeart, title: "Periods & pain", text: "Irregular, heavy or painful periods." },
-  { icon: ShieldCheck, title: "Family planning", text: "Choosing the right method for you." },
-  { icon: Users, title: "Fertility for couples", text: "Trying for a baby? Come together." },
-  { icon: Microscope, title: "Infections", text: "Discharge, itching, burning or unusual signs." },
-  { icon: Flower2, title: "Menopause", text: "Hot flushes, sleep, mood and body changes." },
-  { icon: HeartHandshake, title: "Counseling", text: "Someone to listen, without judging you." },
-  { icon: FileQuestion, title: "Second opinion", text: "Not sure about a result? Ask again." },
-];
-
-const STEPS = [
-  { icon: Stethoscope, title: "Pick a time", text: "Choose chat, voice or video and a time that suits you." },
-  { icon: Wallet, title: "Pay with Telebirr or bank", text: "Send the amount shown, like you always do." },
-  { icon: Upload, title: "Send the screenshot", text: "Take a photo of the receipt and upload it. We check it quickly." },
-  { icon: Sparkles, title: "Talk to your doctor", text: "Your phone rings at your time. Just press Answer." },
-];
+// Text comes from the dictionary; only the icons live here (same order as the dictionary lists).
+const TOPIC_ICONS = [Baby, CalendarHeart, ShieldCheck, Users, Microscope, Flower2, HeartHandshake, FileQuestion];
+const STEP_ICONS = [Stethoscope, Wallet, Upload, Sparkles];
 
 export default async function Home() {
-  const [doctors, social] = await Promise.all([listApprovedDoctors(), getSocialLinks()]);
+  const [doctors, social, { t }] = await Promise.all([listApprovedDoctors(), getSocialLinks(), getI18n()]);
+  const h = t.home;
+  const TOPICS = h.topics.map((x, i) => ({ ...x, icon: TOPIC_ICONS[i] ?? Sparkles }));
+  const STEPS = h.steps.map((x, i) => ({ ...x, icon: STEP_ICONS[i] ?? Sparkles }));
   const dr = doctors.find((d) => /chaltu/i.test(d.profile?.full_name ?? "")) ?? doctors[0];
   const bookHref = dr ? `/doctors/${dr.id}` : "/doctors";
   const modes = dr ? [
-    dr.offers_chat && { icon: MessageCircle, label: "Chat", text: "Write messages and send photos.", price: dr.price_chat },
-    dr.offers_audio && { icon: Phone, label: "Voice call", text: "Talk like a normal phone call.", price: dr.price_audio },
-    dr.offers_video && { icon: Video, label: "Video call", text: "See each other face to face.", price: dr.price_video },
+    dr.offers_chat && { icon: MessageCircle, label: t.consult.chat, text: h.modeChat, price: dr.price_chat },
+    dr.offers_audio && { icon: Phone, label: t.consult.audio, text: h.modeAudio, price: dr.price_audio },
+    dr.offers_video && { icon: Video, label: t.consult.video, text: h.modeVideo, price: dr.price_video },
   ].filter(Boolean) as { icon: typeof Phone; label: string; text: string; price: number }[] : [];
 
   const structured = [
@@ -75,7 +58,7 @@ export default async function Home() {
     { "@context": "https://schema.org", "@type": "WebSite", name: SITE_NAME, url: SITE_URL, publisher: { "@id": `${SITE_URL}/#org` } },
     {
       "@context": "https://schema.org", "@type": "FAQPage",
-      mainEntity: FAQ.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })),
+      mainEntity: en.home.faq.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })),
     },
   ];
 
@@ -94,21 +77,20 @@ export default async function Home() {
 
         <div className="container-page relative pt-40 pb-16 sm:pb-24">
           <h1 className="max-w-4xl font-display text-[3.35rem] leading-[0.98] font-semibold text-white sm:text-7xl lg:text-[6.5rem]">
-            <span className="rise-word"><span style={{ "--d": "100ms" } as React.CSSProperties}>Talk to a</span></span>{" "}
-            <span className="rise-word"><span style={{ "--d": "220ms" } as React.CSSProperties}>doctor</span></span>{" "}
-            <span className="rise-word"><span style={{ "--d": "360ms" } as React.CSSProperties} className="text-coral-200 italic">from your phone.</span></span>
+            <span className="rise-word"><span style={{ "--d": "100ms" } as React.CSSProperties}>{h.heroA}</span></span>{" "}
+            <span className="rise-word"><span style={{ "--d": "220ms" } as React.CSSProperties}>{h.heroB}</span></span>{" "}
+            <span className="rise-word"><span style={{ "--d": "360ms" } as React.CSSProperties} className="text-coral-200 italic">{h.heroC}</span></span>
           </h1>
           <p className="mt-6 max-w-xl text-lg leading-relaxed text-white/85 sm:text-xl" style={{ animation: "rise .9s var(--ease-out-soft) .55s both" }}>
-            Private chat, voice or video with <strong className="text-white">Dr. Chaltu Regassa</strong>, gynecologist with
-            more than 15 years of experience. No travel. No waiting room.
+            {rich(h.heroText, { name: <strong className="text-white">{fmt(t.common.dr, { name: "Chaltu Regassa" })}</strong> })}
           </p>
           <div className="mt-9 flex flex-col gap-3 sm:flex-row" style={{ animation: "rise .9s var(--ease-out-soft) .7s both" }}>
-            <Link href={bookHref} className="btn-primary btn-lg">Book a visit <ArrowRight size={20} /></Link>
-            <a href="#how" className="btn btn-lg border-2 border-white/40 text-white hover:bg-white/10">How it works</a>
+            <Link href={bookHref} className="btn-primary btn-lg">{h.book} <ArrowRight size={20} /></Link>
+            <a href="#how" className="btn btn-lg border-2 border-white/40 text-white hover:bg-white/10">{h.howItWorks}</a>
           </div>
         </div>
 
-        <a href="#doctor" aria-label="Scroll down" className="absolute bottom-5 left-1/2 hidden -translate-x-1/2 text-white/70 sm:block">
+        <a href="#doctor" aria-label={h.scrollDown} className="absolute bottom-5 left-1/2 hidden -translate-x-1/2 text-white/70 sm:block">
           <ArrowDown size={26} style={{ animation: "nudge 1.8s ease-in-out infinite" }} />
         </a>
       </section>
@@ -117,10 +99,10 @@ export default async function Home() {
       <section className="relative z-10 border-b border-line bg-paper">
         <dl className="container-page grid grid-cols-2 gap-y-6 py-8 sm:grid-cols-4 sm:py-10">
           {[
-            { n: 15, s: "+", l: "Years of experience" },
-            { n: modes.length || 3, s: "", l: "Ways to talk" },
-            { n: 2, s: " min", l: "To book a visit" },
-            { n: 0, s: " km", l: "To travel" },
+            { n: 15, s: "+", l: h.statYears },
+            { n: modes.length || 3, s: "", l: h.statWays },
+            { n: 2, s: h.statMin, l: h.statBook },
+            { n: 0, s: h.statKm, l: h.statTravel },
           ].map((x, i) => (
             <Reveal key={x.l} delay={i * 80} className="text-center sm:text-left">
               <dt className="sr-only">{x.l}</dt>
@@ -148,13 +130,13 @@ export default async function Home() {
                   <Petal color="#d6786e" size={22} className="absolute -top-2 -right-1 rotate-[30deg]" />
                 </div>
                 <div>
-                  <p className="text-sm font-bold tracking-[0.18em] text-coral-600 uppercase">Your doctor</p>
-                  <h2 className="font-display text-3xl leading-tight font-semibold sm:text-4xl">Dr. Chaltu Regassa</h2>
+                  <p className="text-sm font-bold tracking-[0.18em] text-coral-600 uppercase">{h.yourDoctor}</p>
+                  <h2 className="font-display text-3xl leading-tight font-semibold sm:text-4xl">{fmt(t.common.dr, { name: "Chaltu Regassa" })}</h2>
                 </div>
               </div>
-              <p className="mt-4 text-lg font-bold text-muted">Gynecologist · 15+ years of experience</p>
+              <p className="mt-4 text-lg font-bold text-muted">{h.doctorLine}</p>
               {dr?.bio && <p className="mt-3 text-[17px] leading-relaxed">{dr.bio}</p>}
-              <Link href={bookHref} className="btn-dark btn-lg mt-6 w-full sm:w-auto">See open times <ArrowRight size={18} /></Link>
+              <Link href={bookHref} className="btn-dark btn-lg mt-6 w-full sm:w-auto">{h.seeTimes} <ArrowRight size={18} /></Link>
             </Reveal>
           </div>
         </section>
@@ -162,8 +144,8 @@ export default async function Home() {
         {/* ── For everyone: photo collage ── */}
         <section className="container-page pt-24 pl-16 sm:pt-32 sm:pl-24" data-vine-node>
           <Reveal>
-            <h2 className="font-display text-4xl leading-tight font-semibold sm:text-6xl">Care for <span className="text-coral-600 italic">everyone.</span></h2>
-            <p className="mt-3 max-w-2xl text-lg text-muted sm:text-xl">Mothers-to-be, new mothers, couples and families — from Addis to the smallest town. If you have a phone, you can see a doctor.</p>
+            <h2 className="font-display text-4xl leading-tight font-semibold sm:text-6xl">{h.careA} <span className="text-coral-600 italic">{h.careB}</span></h2>
+            <p className="mt-3 max-w-2xl text-lg text-muted sm:text-xl">{h.careText}</p>
           </Reveal>
           <div className="mt-10 grid grid-cols-3 gap-2.5 sm:gap-5">
             {[
@@ -184,8 +166,8 @@ export default async function Home() {
         <section className="pt-24 sm:pt-32" data-vine-node>
           <div className="container-page pl-16 sm:pl-24">
             <Reveal>
-              <h2 className="font-display text-4xl leading-tight font-semibold sm:text-6xl">What you can ask about</h2>
-              <p className="mt-3 text-lg text-muted sm:text-xl">Anything about your body and your health. No question is too small.</p>
+              <h2 className="font-display text-4xl leading-tight font-semibold sm:text-6xl">{h.askTitle}</h2>
+              <p className="mt-3 text-lg text-muted sm:text-xl">{h.askText}</p>
             </Reveal>
           </div>
           <div aria-hidden className="mt-8 overflow-hidden border-y border-line bg-plum-700 py-4 text-white">
@@ -218,25 +200,25 @@ export default async function Home() {
           <div className="grid gap-10 lg:grid-cols-[1fr_1fr] lg:items-start">
             <div className="lg:sticky lg:top-24">
               <Reveal>
-                <h2 className="font-display text-4xl leading-tight font-semibold sm:text-6xl">How it works</h2>
-                <p className="mt-3 text-lg text-muted sm:text-xl">Four easy steps. If you can use Telebirr, you can use ChaltuCare.</p>
+                <h2 className="font-display text-4xl leading-tight font-semibold sm:text-6xl">{h.howTitle}</h2>
+                <p className="mt-3 text-lg text-muted sm:text-xl">{h.howText}</p>
               </Reveal>
               {/* A pretend incoming call: this is what you will see */}
               <Reveal delay={150} variant="scale" className="mt-8 overflow-hidden rounded-[1.75rem] bg-plum-900 p-6 text-white shadow-xl shadow-plum-900/20">
-                <p className="text-sm font-bold tracking-[0.18em] text-coral-200 uppercase">At your time</p>
+                <p className="text-sm font-bold tracking-[0.18em] text-coral-200 uppercase">{h.atYourTime}</p>
                 <div className="mt-4 flex items-center gap-4">
                   <span className="relative grid h-16 w-16 shrink-0 place-items-center rounded-full bg-plum-700 font-display text-2xl italic">
                     CR
                     <span className="absolute inset-0 rounded-full ring-2 ring-coral-400" style={{ animation: "pulse-ring 1.6s ease-out infinite" }} />
                   </span>
                   <div>
-                    <p className="text-xl font-extrabold">Dr. Chaltu Regassa</p>
-                    <p className="text-white/70">is calling you…</p>
+                    <p className="text-xl font-extrabold">{fmt(t.common.dr, { name: "Chaltu Regassa" })}</p>
+                    <p className="text-white/70">{h.isCalling}</p>
                   </div>
                 </div>
                 <div className="mt-6 flex items-center gap-3">
                   <span className="flex flex-1 items-center justify-center gap-2 rounded-2xl bg-sage-600 py-3.5 text-lg font-extrabold">
-                    <PhoneCall size={20} style={{ animation: "ring-shake 1.4s ease-in-out infinite" }} /> Answer
+                    <PhoneCall size={20} style={{ animation: "ring-shake 1.4s ease-in-out infinite" }} /> {h.answer}
                   </span>
                 </div>
               </Reveal>
@@ -261,7 +243,7 @@ export default async function Home() {
         {/* ── Ways to talk ── */}
         {modes.length > 0 && (
           <section className="container-page pt-24 pl-16 sm:pt-32 sm:pl-24" data-vine-node>
-            <Reveal><h2 className="font-display text-4xl leading-tight font-semibold sm:text-6xl">Choose how to talk</h2></Reveal>
+            <Reveal><h2 className="font-display text-4xl leading-tight font-semibold sm:text-6xl">{h.chooseTitle}</h2></Reveal>
             <div className="mt-8 grid gap-3 sm:grid-cols-3 sm:gap-4">
               {modes.map((m, i) => (
                 <Reveal key={m.label} delay={i * 100} variant="scale">
@@ -271,7 +253,7 @@ export default async function Home() {
                       <span className="block text-xl font-extrabold">{m.label}</span>
                       <span className="block text-[15px] text-muted">{m.text}</span>
                     </span>
-                    <span className="text-xl font-extrabold whitespace-nowrap text-coral-600 sm:text-2xl">{formatBirr(m.price)}</span>
+                    <Money birr={m.price} layout="stack" className="text-xl font-extrabold text-coral-600 sm:text-2xl" />
                   </Link>
                 </Reveal>
               ))}
@@ -281,9 +263,9 @@ export default async function Home() {
 
         {/* ── Questions ── */}
         <section id="faq" className="container-page scroll-mt-20 pt-24 pl-16 sm:pt-32 sm:pl-24" data-vine-node>
-          <Reveal><h2 className="font-display text-4xl leading-tight font-semibold sm:text-6xl">Questions people ask</h2></Reveal>
+          <Reveal><h2 className="font-display text-4xl leading-tight font-semibold sm:text-6xl">{h.faqTitle}</h2></Reveal>
           <div className="mt-8 space-y-3">
-            {FAQ.map((f, i) => (
+            {h.faq.map((f, i) => (
               <Reveal key={f.q} delay={i * 60}>
                 <details className="faq card group p-0">
                   <summary className="flex cursor-pointer list-none items-center gap-4 p-5 text-lg font-extrabold sm:p-6">
@@ -304,11 +286,11 @@ export default async function Home() {
               <Image src={mark} alt="" width={260} height={260} />
             </Parallax>
             <Lock size={32} className="text-coral-200" />
-            <h2 className="mt-4 max-w-3xl font-display text-4xl leading-tight font-semibold text-white sm:text-5xl">What you say stays between you and your doctor.</h2>
+            <h2 className="mt-4 max-w-3xl font-display text-4xl leading-tight font-semibold text-white sm:text-5xl">{h.privacyTitle}</h2>
             <ul className="mt-8 grid gap-4 text-[17px] text-plum-100 sm:grid-cols-3">
-              <li className="border-l-2 border-coral-400 pl-4">Only you and your doctor can read your messages.</li>
-              <li className="border-l-2 border-coral-400 pl-4">Calls are not recorded.</li>
-              <li className="border-l-2 border-coral-400 pl-4">Your payment screenshot is only seen by our team.</li>
+              <li className="border-l-2 border-coral-400 pl-4">{h.privacy1}</li>
+              <li className="border-l-2 border-coral-400 pl-4">{h.privacy2}</li>
+              <li className="border-l-2 border-coral-400 pl-4">{h.privacy3}</li>
             </ul>
           </Reveal>
         </section>
@@ -321,10 +303,10 @@ export default async function Home() {
           <div className="absolute inset-0 -z-10 bg-gradient-to-t from-plum-900 via-plum-900/80 to-plum-900/40" />
           <div className="container-page py-28 pl-16 text-center sm:py-40 sm:pl-24">
             <Reveal>
-              <p className="text-sm font-bold tracking-[0.2em] text-coral-200 uppercase">Made in Addis Ababa · For all of Ethiopia</p>
-              <h2 className="mt-4 font-display text-5xl leading-[1.02] font-semibold text-white sm:text-7xl">Ready when <span className="text-coral-200 italic">you are.</span></h2>
-              <p className="mt-4 text-lg text-white/80 sm:text-xl">Booking takes about two minutes.</p>
-              <Link href={bookHref} className="btn-primary btn-lg mt-9 w-full sm:w-auto">Book a visit <ArrowRight size={20} /></Link>
+              <p className="text-sm font-bold tracking-[0.2em] text-coral-200 uppercase">{h.madeIn}</p>
+              <h2 className="mt-4 font-display text-5xl leading-[1.02] font-semibold text-white sm:text-7xl">{h.readyA} <span className="text-coral-200 italic">{h.readyB}</span></h2>
+              <p className="mt-4 text-lg text-white/80 sm:text-xl">{h.readyText}</p>
+              <Link href={bookHref} className="btn-primary btn-lg mt-9 w-full sm:w-auto">{h.book} <ArrowRight size={20} /></Link>
             </Reveal>
           </div>
         </section>
