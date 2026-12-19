@@ -2,7 +2,7 @@ import Link from "next/link";
 import { Bell } from "lucide-react";
 import { getSession, homeFor } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
-import { signOut } from "@/app/actions/auth";
+import { SignOutButton } from "@/components/auth/SignOutButton";
 import { Logo } from "@/components/brand/Logo";
 import { LiveRefresh } from "./LiveRefresh";
 import { IncomingCall } from "./IncomingCall";
@@ -24,6 +24,7 @@ export async function SiteHeader() {
     { href: "/admin/payments", label: "Payments", icon: "pay" },
     { href: "/admin/doctors", label: "Doctors", icon: "users" },
     { href: "/notifications", label: "Alerts", icon: "bell", badge: unread },
+    { href: "/profile", label: "Me", icon: "me" },
   ] : role === "doctor" ? [
     { href: "/doctor", label: "Today", icon: "today" },
     ...(session.doctor?.can_verify_payments ? [{ href: "/doctor/payments", label: "Payments", icon: "pay" as const }] : []),
@@ -43,7 +44,7 @@ export async function SiteHeader() {
         {session && <LiveRefresh userId={session.userId} />}
         {session && <IncomingCall userId={session.userId} />}
         <div className="container-page flex h-16 items-center justify-between gap-3">
-          <Link href={session ? homeFor(session.profile.role) : "/"} aria-label="ChaltuCare home"><Logo size={34} /></Link>
+          <Link href="/" aria-label="ChaltuCare website home"><Logo size={34} /></Link>
           <nav className="flex items-center gap-1 text-[15px] font-bold">
             {session ? (
               <>
@@ -53,9 +54,8 @@ export async function SiteHeader() {
                   <Bell size={20} />
                   {unread > 0 && <span className="absolute top-1 right-1 grid h-4 min-w-4 place-items-center rounded-full bg-coral-600 px-1 text-[10px] text-white">{unread > 9 ? "9+" : unread}</span>}
                 </Link>
-                <form action={signOut} className="hidden md:block">
-                  <button className="rounded-xl px-3 py-2 text-muted hover:bg-plum-50">Sign out</button>
-                </form>
+                <SignOutButton className="hidden md:block" />
+                <SignOutButton variant="icon" className="md:hidden" />
               </>
             ) : (
               <>
