@@ -61,7 +61,7 @@ export default async function PatientDashboard() {
 
   return (
     <div className="container-page max-w-3xl space-y-6 py-6">
-      <DashHero image={heroImg} position="35% center" eyebrow={todayLabel(locale)} title={`${greeting(t)}, ${firstName}`}
+      <DashHero image={heroImg} position="70% 30%" eyebrow={todayLabel(locale)} title={`${greeting(t)}, ${firstName}`}
         subtitle={next ? p.nextBelow : p.needAdvice}>
         <Link href="/doctors" className="btn-primary btn-lg">{next ? p.bookAnother : p.talk} <ArrowRight size={20} /></Link>
       </DashHero>

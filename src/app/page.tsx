@@ -69,7 +69,7 @@ export default async function Home() {
       <section className="relative isolate flex min-h-[calc(100svh-4rem)] items-end overflow-hidden bg-plum-900 text-white">
         <Parallax speed={0.3} className="absolute inset-x-0 -top-[12%] -bottom-[12%] -z-20">
           <Image src={heroImg} alt="" fill priority placeholder="blur" quality={70} sizes="100vw"
-            className="hero-zoom object-cover object-[38%_center]" />
+            className="hero-zoom object-cover object-[84%_20%] md:object-[70%_30%]" />
         </Parallax>
         <div className="absolute inset-0 -z-10 bg-gradient-to-t from-plum-900 via-plum-900/75 to-plum-900/5" />
         <div className="absolute inset-0 -z-10 bg-gradient-to-r from-plum-900/60 to-transparent" />
