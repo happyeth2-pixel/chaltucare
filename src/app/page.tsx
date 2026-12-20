@@ -26,6 +26,7 @@ import { Petal } from "@/components/brand/Logo";
 import type { Metadata } from "next";
 import { SITE_DESCRIPTION, SITE_NAME, SITE_URL, jsonLd, pageMeta } from "@/lib/site";
 import { getSocialLinks } from "@/lib/social";
+import { WhatsAppFloat, WhatsAppHelpLine } from "@/components/landing/WhatsAppHelp";
 
 export const metadata: Metadata = pageMeta({ title: "ChaltuCare — Online Doctor & Gynecologist in Ethiopia", description: SITE_DESCRIPTION, path: "/", absoluteTitle: true });
 
@@ -65,6 +66,7 @@ export default async function Home() {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(structured)} />
+      <WhatsAppFloat label={h.waCta} />
       {/* ── Hero: full-screen photo, big words ── */}
       <section className="relative isolate flex min-h-[calc(100svh-4rem)] items-end overflow-hidden bg-plum-900 text-white">
         <Parallax speed={0.3} className="absolute inset-x-0 -top-[12%] -bottom-[12%] -z-20">
@@ -75,7 +77,7 @@ export default async function Home() {
         <div className="absolute inset-0 -z-10 bg-gradient-to-r from-plum-900/60 to-transparent" />
         <FloatingPetals />
 
-        <div className="container-page relative pt-40 pb-16 sm:pb-24">
+        <div className="container-page relative pt-24 pb-16 sm:pt-40 sm:pb-24">
           <h1 className="max-w-4xl font-display text-[3.35rem] leading-[0.98] font-semibold text-white sm:text-7xl lg:text-[6.5rem]">
             <span className="rise-word"><span style={{ "--d": "100ms" } as React.CSSProperties}>{h.heroA}</span></span>{" "}
             <span className="rise-word"><span style={{ "--d": "220ms" } as React.CSSProperties}>{h.heroB}</span></span>{" "}
@@ -88,6 +90,7 @@ export default async function Home() {
             <Link href={bookHref} className="btn-primary btn-lg">{h.book} <ArrowRight size={20} /></Link>
             <a href="#how" className="btn btn-lg border-2 border-white/40 text-white hover:bg-white/10">{h.howItWorks}</a>
           </div>
+          <div style={{ animation: "rise .9s var(--ease-out-soft) .85s both" }}><WhatsAppHelpLine question={h.waQuestion} cta={h.waCta} /></div>
         </div>
 
         <a href="#doctor" aria-label={h.scrollDown} className="absolute bottom-5 left-1/2 hidden -translate-x-1/2 text-white/70 sm:block">
@@ -99,7 +102,7 @@ export default async function Home() {
       <section className="relative z-10 border-b border-line bg-paper">
         <dl className="container-page grid grid-cols-2 gap-y-6 py-8 sm:grid-cols-4 sm:py-10">
           {[
-            { n: 15, s: "+", l: h.statYears },
+            { n: 10, s: "+", l: h.statYears },
             { n: modes.length || 3, s: "", l: h.statWays },
             { n: 2, s: h.statMin, l: h.statBook },
             { n: 0, s: h.statKm, l: h.statTravel },

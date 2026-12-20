@@ -7,7 +7,7 @@ export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || "https://www.chaltu
 
 export const SITE_NAME = "ChaltuCare";
 export const SITE_DESCRIPTION =
-  "See a doctor online in Ethiopia. Private chat, voice or video with Dr. Chaltu Regassa, gynecologist with 15+ years of experience. Pay with Telebirr or bank — no travel, no waiting room.";
+  "See a doctor online in Ethiopia. Private chat, voice or video with Dr. Chaltu Regassa, gynecologist with 10+ years of experience. Pay with Telebirr or bank — no travel, no waiting room.";
 
 /** Anonymous Supabase client for public data (sitemap, metadata). No cookies, so it works anywhere. */
 export function publicClient() {
