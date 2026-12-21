@@ -27,7 +27,7 @@ export function WhatsAppHelpLine({ question, cta }: { question: string; cta: str
 export function WhatsAppFloat({ label }: { label: string }) {
   return (
     <a href={href} target="_blank" rel="noopener noreferrer" aria-label={label} title={label}
-      className="fixed right-4 bottom-4 z-40 grid h-14 w-14 place-items-center rounded-full bg-[#25D366] text-white shadow-lg shadow-black/25 transition-transform hover:scale-105 active:scale-95 sm:right-6 sm:bottom-6">
+      className="wa-float fixed right-4 bottom-4 z-40 grid h-14 w-14 place-items-center rounded-full bg-[#25D366] text-white shadow-lg shadow-black/25 transition-transform hover:scale-105 active:scale-95 sm:right-6 sm:bottom-6">
       <WaIcon size={30} />
     </a>
   );

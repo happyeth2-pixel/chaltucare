@@ -168,6 +168,9 @@ html[data-seen] #loader { display: none; }
 /* Space for the mobile bottom tab bar */
 .has-tabbar { padding-bottom: calc(76px + env(safe-area-inset-bottom)); }
 @media (min-width: 768px) { .has-tabbar { padding-bottom: 0; } }
+/* Signed in on a phone: keep the WhatsApp button above the bottom tab bar. */
+.has-tabbar .wa-float { bottom: calc(76px + env(safe-area-inset-bottom)); }
+@media (min-width: 768px) { .has-tabbar .wa-float { bottom: 1.5rem; } }
 
 /* Doctors page */
 .doc-card { transition: transform .35s var(--ease-out-soft), box-shadow .35s ease; }
